@@ -1,1690 +1,2581 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>COLD RHYME ARENA v5.0 — Честный Судья & WAV Микрофон</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Rubik:ital,wght@0,500;0,700;0,900;1,800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-dark: #06060e;
-      --p1-color: #00f0ff;
-      --p1-glow: rgba(0, 240, 255, 0.55);
-      --p2-color: #ff1768;
-      --p2-glow: rgba(255, 23, 104, 0.55);
-      --ai-color: #c084fc;
-      --ai-glow: rgba(192, 132, 252, 0.55);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070913">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>COLD RHYME ARENA v5.0</title>
+<style>
+  :root {
+    --bg: #070913;
+    --bg2: #0d1224;
+    --card: #111830;
+    --card-border: #1f2b52;
+    --cyan: #00f0ff;
+    --pink: #ff2a85;
+    --purple: #9d4edd;
+    --gold: #ffd166;
+    --green: #06d6a0;
+    --red: #ff4d6d;
+    --text: #eef4ff;
+    --muted: #8b9bc4;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: radial-gradient(circle at 20% 0%, #121b3a 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body.tv-mode {
+    overflow: hidden;
+    height: 100vh;
+  }
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 14px 40px;
+  }
+  body.tv-mode .app {
+    max-width: 100%;
+    height: 100vh;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+  }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(17, 24, 48, 0.85);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    backdrop-filter: blur(8px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    font-size: 1.05rem;
+    background: linear-gradient(90deg, var(--cyan), #a6f7ff, var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .score-pill {
+    background: #0a0f22;
+    border: 1px solid #263566;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
-    body {
-      margin: 0; padding: 0;
-      background-color: var(--bg-dark);
-      color: #f8fafc;
-      font-family: 'Rubik', sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.11) 0%, transparent 42%),
-        radial-gradient(circle at 88% 88%, rgba(255, 23, 104, 0.11) 0%, transparent 42%);
-    }
+  /* Buttons */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--text);
+    background: #1b264a;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:active { transform: scale(0.96); }
+  button:hover { background: #243363; }
+  button.active {
+    background: linear-gradient(135deg, #00c4d4, #0077ff);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  }
+  button.pink {
+    background: linear-gradient(135deg, var(--pink), #b5179e);
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+  }
+  button.cyan {
+    background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+    box-shadow: 0 0 16px rgba(0, 210, 255, 0.35);
+  }
+  button.green {
+    background: linear-gradient(135deg, #06d6a0, #059669);
+    color: #031f17;
+  }
+  button.danger {
+    background: linear-gradient(135deg, #ff4d6d, #c9184a);
+  }
+  button.ghost {
+    background: transparent;
+    border: 1px solid var(--card-border);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    background: var(--gold);
+  }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-    .font-display { font-family: 'Unbounded', 'Rubik', sans-serif; }
-    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  /* Screens */
+  .screen { display: none; }
+  .screen.visible { display: block; }
+  body.tv-mode .screen.visible {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
 
-    .neon-p1-text { color: var(--p1-color); text-shadow: 0 0 12px var(--p1-glow), 0 0 28px rgba(0, 240, 255, 0.3); }
-    .neon-p2-text { color: var(--p2-color); text-shadow: 0 0 12px var(--p2-glow), 0 0 28px rgba(255, 23, 104, 0.3); }
-    .neon-ai-text { color: var(--ai-color); text-shadow: 0 0 12px var(--ai-glow), 0 0 28px rgba(192, 132, 252, 0.35); }
-    .neon-p1-border { border-color: var(--p1-color); box-shadow: 0 0 18px rgba(0, 240, 255, 0.25), inset 0 0 12px rgba(0, 240, 255, 0.12); }
-    .neon-p2-border { border-color: var(--p2-color); box-shadow: 0 0 18px rgba(255, 23, 104, 0.25), inset 0 0 12px rgba(255, 23, 104, 0.12); }
-    .neon-ai-border { border-color: var(--ai-color); box-shadow: 0 0 18px rgba(192, 132, 252, 0.3), inset 0 0 12px rgba(192, 132, 252, 0.14); }
+  /* Grid / Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: rgba(17, 24, 48, 0.9);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: block;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    background: #090e1f;
+    border: 1px solid #263566;
+    border-radius: 10px;
+    color: var(--text);
+    padding: 9px 11px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+  }
+  .seg button { flex: 1 1 auto; min-width: 72px; }
 
-    .cyber-panel {
-      background: linear-gradient(145deg, rgba(19, 19, 37, 0.94), rgba(10, 10, 20, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(12px);
-    }
+  /* Toggles */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    background: #0a1024;
+    border: 1px solid #1d294d;
+    border-radius: 10px;
+    margin-bottom: 7px;
+  }
+  .toggle-row span { font-size: 0.85rem; }
+  .toggle-row small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; }
+  .switch {
+    position: relative; width: 44px; height: 24px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #26335c; border-radius: 999px; transition: 0.2s; cursor: pointer;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--cyan); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    .opt-btn { transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
-    .opt-btn:active { transform: scale(0.95); }
+  /* Mic Meter */
+  .meter-wrap {
+    background: #070b18;
+    border: 1px solid #22305c;
+    border-radius: 10px;
+    height: 16px;
+    overflow: hidden;
+    position: relative;
+    margin: 8px 0;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+    transition: width 0.05s linear;
+  }
+  .diag-box {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-top: 8px;
+    line-height: 1.35;
+    display: none;
+  }
+  .diag-box.show { display: block; }
+  .diag-box.ok { background: rgba(6, 214, 160, 0.12); border: 1px solid var(--green); color: #9cf5da; }
+  .diag-box.warn { background: rgba(255, 209, 102, 0.12); border: 1px solid var(--gold); color: #ffe59e; }
+  .diag-box.err { background: rgba(255, 77, 109, 0.14); border: 1px solid var(--red); color: #ffb3c1; }
 
-    .opt-btn-active-cyan { background: rgba(0, 240, 255, 0.18) !important; border-color: #00f0ff !important; color: #fff; box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); }
-    .opt-btn-active-pink { background: rgba(255, 23, 104, 0.2) !important; border-color: #ff1768 !important; color: #fff; box-shadow: 0 0 14px rgba(255, 23, 104, 0.35); }
-    .opt-btn-active-purple { background: rgba(168, 85, 247, 0.24) !important; border-color: #c084fc !important; color: #fff; box-shadow: 0 0 16px rgba(168, 85, 247, 0.4); }
+  .start-wrap {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-start {
+    flex: 1 1 240px;
+    padding: 16px 20px;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 14px;
+  }
 
-    @keyframes randomFlash { 0% { filter: brightness(1); } 35% { filter: brightness(1.65); } 100% { filter: brightness(1); } }
-    .flash-anim { animation: randomFlash 0.35s ease-out; }
+  /* AI Character Cards */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .char-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 9px;
+    background: #0a1024;
+    border: 1px solid #22305c;
+  }
+  .char-btn.active {
+    border-color: var(--pink);
+    background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(157, 78, 221, 0.25));
+    box-shadow: 0 0 12px rgba(255, 42, 133, 0.28);
+  }
+  .char-btn .c-name { font-size: 0.85rem; }
+  .char-btn .c-desc { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
 
-    @keyframes screenShake {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-5px, 3px); }
-      50% { transform: translate(5px, -3px); }
-      75% { transform: translate(-3px, -2px); }
-    }
-    .shake-anim { animation: screenShake 0.25s ease-out; }
+  /* Arena Screen */
+  .arena-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .arena-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(17, 24, 48, 0.9);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+  }
+  .rec-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 77, 109, 0.2);
+    border: 1px solid var(--red);
+    color: #ff8fa3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .rec-badge.on { display: inline-flex; animation: pulseRec 1s infinite; }
+  @keyframes pulseRec { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-    @keyframes recPulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 14px rgba(239, 68, 68, 0.9); }
-      50% { opacity: 0.4; box-shadow: 0 0 4px rgba(239, 68, 68, 0.3); }
-    }
-    .rec-dot { animation: recPulse 1s infinite ease-in-out; }
+  .stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 35%, #16224a 0%, #090d1f 75%);
+    border: 2px solid #27386d;
+    border-radius: 18px;
+    padding: 18px 14px;
+    text-align: center;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    flex: 1;
+  }
+  .stage.p1-turn { border-color: var(--cyan); box-shadow: inset 0 0 35px rgba(0, 240, 255, 0.12); }
+  .stage.p2-turn { border-color: var(--pink); box-shadow: inset 0 0 35px rgba(255, 42, 133, 0.12); }
+  .stage.switch-turn { border-color: var(--gold); box-shadow: inset 0 0 35px rgba(255, 209, 102, 0.16); }
 
-    @keyframes avatarBeat {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.16); filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.85)); }
-      100% { transform: scale(1); }
-    }
-    .avatar-pulse { animation: avatarBeat 0.24s ease-out; }
+  .turn-banner {
+    font-size: clamp(1rem, 2.6vw, 1.5rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .bar-meta {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
 
-    .hero-word { transition: transform 0.08s ease-out, text-shadow 0.08s ease-out, color 0.08s ease-out; }
-    .hero-word.hit-p1 { transform: scale(1.08); color: #fff !important; text-shadow: 0 0 22px #00f0ff, 0 0 50px #00f0ff; }
-    .hero-word.hit-p2 { transform: scale(1.08); color: #fff !important; text-shadow: 0 0 22px #ff1768, 0 0 50px #ff1768; }
+  /* Beat Track + Ball */
+  .beat-track {
+    position: relative;
+    max-width: 760px;
+    width: 100%;
+    margin: 14px auto;
+    padding: 26px 0 10px;
+  }
+  .beat-dots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .beat-cell {
+    background: rgba(10, 15, 34, 0.85);
+    border: 2px solid #28386b;
+    border-radius: 12px;
+    padding: 12px 6px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--muted);
+    transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+  }
+  .beat-cell.lit {
+    border-color: var(--cyan);
+    color: #fff;
+    background: rgba(0, 240, 255, 0.2);
+    transform: scale(1.06);
+  }
+  .beat-cell.rhyme-beat {
+    border-color: rgba(255, 42, 133, 0.55);
+  }
+  .beat-cell.rhyme-beat.lit {
+    border-color: var(--pink);
+    background: rgba(255, 42, 133, 0.35);
+    box-shadow: 0 0 22px rgba(255, 42, 133, 0.6);
+  }
+  .beat-ball {
+    position: absolute;
+    top: 4px;
+    left: 12.5%;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, var(--cyan));
+    box-shadow: 0 0 18px var(--cyan);
+    z-index: 5;
+    pointer-events: none;
+  }
 
-    .rhyme-ball {
-      position: absolute; width: 28px; height: 28px; border-radius: 50%;
-      top: 50%; left: 0; transform: translate(-50%, -50%);
-      pointer-events: none; z-index: 20; will-change: transform, left;
-    }
-    .rhyme-ball-p1 { background: radial-gradient(circle at 35% 35%, #fff, #00f0ff 55%, #0088aa 100%); box-shadow: 0 0 16px #00f0ff, 0 0 32px #00f0ff; }
-    .rhyme-ball-p2 { background: radial-gradient(circle at 35% 35%, #fff, #ff1768 55%, #aa0033 100%); box-shadow: 0 0 16px #ff1768, 0 0 32px #ff1768; }
-    .rhyme-ball-ai { background: radial-gradient(circle at 35% 35%, #fff, #c084fc 55%, #6b21a8 100%); box-shadow: 0 0 16px #c084fc, 0 0 32px #a855f7; }
+  /* Giant Rhyme Word */
+  .word-stage {
+    margin: 8px 0;
+  }
+  .word-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .target-word {
+    font-size: clamp(2rem, 6.5vw, 4.4rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.05;
+    color: #fff;
+    text-shadow: 0 0 22px rgba(0, 240, 255, 0.5);
+    transition: transform 0.09s ease, color 0.09s ease;
+    word-break: break-word;
+  }
+  .target-word.flash {
+    transform: scale(1.1);
+    color: var(--gold);
+    text-shadow: 0 0 32px rgba(255, 209, 102, 0.9);
+  }
+  .next-word {
+    margin-top: 8px;
+    font-size: clamp(0.85rem, 2vw, 1.15rem);
+    color: var(--muted);
+  }
+  .next-word strong { color: #b8c9ff; }
 
-    .beat-dot { transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease; }
-    .beat-dot.lit-p1 { background-color: #00f0ff; transform: scale(1.55); box-shadow: 0 0 14px #00f0ff; }
-    .beat-dot.lit-p2 { background-color: #ff1768; transform: scale(1.55); box-shadow: 0 0 14px #ff1768; }
-    .beat-dot.lit-ai { background-color: #c084fc; transform: scale(1.55); box-shadow: 0 0 14px #c084fc; }
+  .ai-karaoke {
+    display: none;
+    background: rgba(255, 42, 133, 0.14);
+    border: 1px solid rgba(255, 42, 133, 0.5);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 8px auto;
+    max-width: 760px;
+    font-size: clamp(1.05rem, 2.8vw, 1.65rem);
+    font-weight: 800;
+    color: #ffd6e8;
+    line-height: 1.3;
+  }
+  .ai-karaoke.show { display: block; }
 
-    @keyframes countPop { 0% { transform: scale(0.5); opacity: 0; } 35% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-    .count-pop { animation: countPop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Countdown Overlay */
+  .countdown-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 9, 19, 0.88);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    backdrop-filter: blur(4px);
+  }
+  .countdown-overlay.show { display: flex; }
+  .countdown-num {
+    font-size: clamp(3.5rem, 14vw, 8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--cyan), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .countdown-sub {
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-top: 8px;
+    font-weight: 700;
+  }
 
-    @keyframes eqBounce { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
-    .eq-bar { transform-origin: bottom; animation: eqBounce 0.9s infinite ease-in-out; }
+  /* Bottom Arena Bar */
+  .arena-bottom {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  @media (max-width: 700px) {
+    .arena-bottom { grid-template-columns: 1fr; }
+  }
+  #waveCanvas {
+    width: 100%;
+    height: 54px;
+    background: #080d1e;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    display: block;
+  }
+  .sfx-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  .sfx-bar button { padding: 10px 12px; font-size: 0.85rem; }
 
-    .score-fill { transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
-    .toggle-track { transition: background-color 0.2s ease; }
-    .toggle-thumb { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* Verdict Screen */
+  #particleCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+  }
+  .verdict-hero {
+    text-align: center;
+    padding: 18px 14px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(255, 42, 133, 0.14));
+    border: 1px solid #304582;
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+  .winner-title {
+    font-size: clamp(1.4rem, 4vw, 2.3rem);
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .roast-box {
+    font-size: 1rem;
+    line-height: 1.45;
+    max-width: 780px;
+    margin: 8px auto 0;
+    color: #e9f0ff;
+  }
+  .temp-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin: 6px 0;
+  }
+  .temp-cold { background: rgba(0, 240, 255, 0.18); border: 1px solid var(--cyan); color: var(--cyan); }
+  .temp-warm { background: rgba(255, 77, 109, 0.18); border: 1px solid var(--red); color: #ff8fa3; }
 
-    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+  .score-bar-row { margin: 7px 0; }
+  .score-bar-head {
+    display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px;
+  }
+  .score-track {
+    height: 8px; background: #090e1f; border-radius: 999px; overflow: hidden;
+  }
+  .score-fill {
+    height: 100%; background: linear-gradient(90deg, var(--cyan), var(--pink)); border-radius: 999px;
+  }
+  .heard-box {
+    background: #080d1e;
+    border: 1px solid #202e59;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-top: 10px;
+    font-size: 0.84rem;
+    color: #c5d4f7;
+    line-height: 1.4;
+  }
+  .audio-stats {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  audio {
+    width: 100%;
+    height: 36px;
+    margin-top: 8px;
+  }
 
-    /* ============================================================
-       TV / LANDSCAPE 16:9 WIDESCREEN MODE
-    ============================================================ */
-    #battle-grid { display: flex; flex-direction: column; gap: 0.75rem; flex: 1; min-height: 0; }
-
-    body.tv-landscape #screen-battle {
-      height: 100vh; max-height: 100vh; overflow: hidden;
-      padding: 0.75rem 1.25rem; max-width: 100%;
-    }
-    body.tv-landscape #battle-grid {
-      display: grid; grid-template-columns: 66% 1fr; gap: 1rem; height: 100%;
-    }
-    body.tv-landscape #setup-header h1 { font-size: 2.2rem; }
-
-    @media (orientation: landscape) and (min-width: 720px) {
-      #screen-battle { height: 100vh; max-height: 100vh; overflow: hidden; padding: 0.75rem 1.25rem; max-width: 100%; }
-      #battle-grid { display: grid; grid-template-columns: 66% 1fr; gap: 1rem; height: 100%; }
-    }
-  </style>
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 14, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 60;
+    backdrop-filter: blur(5px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid #2e4078;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-head h3 { font-size: 1.05rem; color: var(--cyan); }
+  .hof-item {
+    background: #090e1f;
+    border: 1px solid #1e2c54;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 0.84rem;
+  }
+  .spinner {
+    width: 34px; height: 34px;
+    border: 4px solid #243363;
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 14px auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
 </head>
-<body id="app-body" class="antialiased selection:bg-cyan-400 selection:text-black">
+<body>
+<canvas id="particleCanvas"></canvas>
 
-  <!-- Fullscreen Particles Canvas -->
-  <canvas id="fx-canvas" class="hidden"></canvas>
-
-  <!-- Toast Notification -->
-  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[75] hidden px-5 py-3 rounded-2xl bg-slate-900/95 border border-cyan-400/50 text-white text-sm sm:text-base font-bold shadow-2xl backdrop-blur-md text-center max-w-[92vw]">
-    <span id="toast-text"></span>
-  </div>
-
-  <!-- MODAL 1: GEMINI API KEY -->
-  <div id="modal-apikey" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-    <div class="cyber-panel rounded-3xl max-w-md w-full p-6 border border-cyan-400/35 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black uppercase text-white flex items-center gap-2"><span>🔑</span> Gemini API Ключ</h3>
-        <button id="btn-close-apikey" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300">✕</button>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        В превью Canvas ключ работает автоматически. Если вы открываете файл отдельно на телефоне/ПК — вставьте бесплатный ключ из <span class="text-cyan-300 font-bold">Google AI Studio</span>.
-      </p>
-      <input id="input-apikey" type="password" placeholder="AIzaSy... (пусто = встроенный ключ)"
-        class="w-full bg-black/60 border border-white/20 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm font-mono-tech text-white outline-none" />
-      <div class="flex gap-2 pt-1">
-        <button id="btn-save-apikey" type="button" class="opt-btn flex-1 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-sm uppercase">Сохранить</button>
-        <button id="btn-clear-apikey" type="button" class="opt-btn px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-sm">Сбросить</button>
-      </div>
+<div class="app">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">❄️ COLD RHYME ARENA <span style="font-size:0.75rem;opacity:0.8">v5.0</span></div>
+    <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
+    <div class="top-actions">
+      <button id="btnHof" type="button">🏆 Зал Славы</button>
+      <button id="btnTvMode" type="button">📺 ТВ 16:9</button>
+      <button id="btnFullscreen" type="button">⛶ Экран</button>
+      <button id="btnApiModal" type="button"><span class="dot" id="apiDot"></span> 🔑 API Ключ</button>
     </div>
-  </div>
+  </header>
 
-  <!-- MODAL 2: HALL OF FAME -->
-  <div id="modal-hof" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6">
-    <div class="cyber-panel rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col border border-amber-400/35 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 bg-white/[0.02]">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">🏆</span>
+  <!-- SETUP SCREEN -->
+  <main id="screenSetup" class="screen visible">
+    <div class="grid-2">
+      <!-- Column 1: Mode & Players -->
+      <section class="card">
+        <h3>
+          <span>🎤 Режим и Участники</span>
+          <button id="btnRandomAll" type="button" class="pink" style="padding:5px 10px;font-size:0.78rem;">🎲 ПОЛНЫЙ РАНДОМ</button>
+        </h3>
+
+        <span class="label">Формат баттла</span>
+        <div class="seg row" id="segGameMode">
+          <button type="button" data-val="pvp" class="active">⚔️ 1 на 1 (Два игрока)</button>
+          <button type="button" data-val="pve">🤖 Против ИИ-бота</button>
+        </div>
+
+        <div class="row" style="flex-wrap:nowrap;">
+          <div style="flex:1;">
+            <label class="label" for="inpP1">Игрок 1</label>
+            <input type="text" id="inpP1" value="MC ЛЁД" maxlength="20">
+          </div>
+          <div style="flex:1;" id="p2InputWrap">
+            <label class="label" for="inpP2">Игрок 2</label>
+            <input type="text" id="inpP2" value="MC МОРОЗ" maxlength="20">
+          </div>
+        </div>
+
+        <!-- PvE Panel -->
+        <div id="pvePanel" style="display:none; margin-top:8px;">
+          <span class="label">Выбери ИИ-соперника</span>
+          <div class="char-grid" id="aiCharGrid"></div>
+          <div id="customAiWrap" style="display:none; margin-top:8px;">
+            <input type="text" id="inpCustomAiName" placeholder="Имя бота (напр. MC Шаурма)" style="margin-bottom:6px;">
+            <input type="text" id="inpCustomAiStyle" placeholder="Стиль (напр. агрессивный повар с базара)">
+          </div>
+          <div class="toggle-row" style="margin-top:8px;">
+            <span>🔊 Озвучка куплетов бота<small>Синтез речи браузера поверх бита</small></span>
+            <label class="switch"><input type="checkbox" id="chkAiVoice" checked><span class="slider"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Beat & Words -->
+      <section class="card">
+        <h3>
+          <span>🥁 Бит, Темп и Слова</span>
+          <button id="btnPreviewBeat" type="button" class="cyan" style="padding:5px 10px;font-size:0.78rem;">🔊 Прослушать бит</button>
+        </h3>
+
+        <span class="label">Скорость и стиль бита</span>
+        <div class="seg row" id="segBpm">
+          <button type="button" data-val="85">85 Lo-Fi</button>
+          <button type="button" data-val="95" class="active">95 Boom-Bap</button>
+          <button type="button" data-val="125">125 Grime</button>
+          <button type="button" data-val="140">140 Drill</button>
+        </div>
+
+        <div class="row">
+          <div style="flex:1; min-width:120px;">
+            <span class="label">Тактов на ход</span>
+            <div class="seg" id="segBars">
+              <button type="button" data-val="4" class="active">4</button>
+              <button type="button" data-val="8">8</button>
+              <button type="button" data-val="12">12</button>
+            </div>
+          </div>
+          <div style="flex:1; min-width:120px;">
+            <span class="label">Раундов</span>
+            <div class="seg" id="segRounds">
+              <button type="button" data-val="1" class="active">1</button>
+              <button type="button" data-val="2">2</button>
+              <button type="button" data-val="3">3</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="flex:1; min-width:120px;">
+            <span class="label">Схема рифм</span>
+            <div class="seg" id="segScheme">
+              <button type="button" data-val="AABB" class="active">AABB</button>
+              <button type="button" data-val="AAAA">AAAA</button>
+            </div>
+          </div>
+          <div style="flex:1; min-width:150px;">
+            <span class="label">Слова на конце такта</span>
+            <div class="seg" id="segWordMode">
+              <button type="button" data-val="story" class="active">📖 Сюжет</button>
+              <button type="button" data-val="chaos">🌀 Хаос</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="label">Жёсткость слов и панчей</span>
+        <div class="seg" id="segCensor">
+          <button type="button" data-val="safe" class="active">🛡️ Безопасный</button>
+          <button type="button" data-val="hard">🤬 Жёсткий 18+</button>
+        </div>
+      </section>
+
+      <!-- Column 3: Mic & TV Calibration -->
+      <section class="card" style="grid-column: 1 / -1;">
+        <h3>
+          <span>🎙️ Микрофон, WAV-запись и ТВ-режим</span>
+          <button id="btnRefreshMics" type="button" class="ghost" style="padding:4px 9px;font-size:0.76rem;">🔄 Обновить микрофоны</button>
+        </h3>
+
+        <div class="grid-2">
           <div>
-            <h3 class="font-display text-lg sm:text-2xl font-black uppercase text-white">Зал Славы Сессии</h3>
-            <p class="text-xs text-slate-400 font-mono-tech">Рекорды холода, реальные панчи и история матчей</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-clear-hof" type="button" class="opt-btn px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 text-xs font-bold">🗑️ Очистить</button>
-          <button id="btn-close-hof" type="button" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold">✕</button>
-        </div>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-5">
-        <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-cyan-950/60 via-blue-950/40 to-purple-950/50 border border-cyan-400/40">
-          <div class="text-xs font-mono-tech uppercase text-cyan-300 mb-1">🥶 Рекорд холода сессии</div>
-          <div id="hof-record-content" class="text-sm sm:text-base text-slate-300">Пока нет записей. Проведите первый баттл!</div>
-        </div>
-        <div>
-          <h4 class="text-xs sm:text-sm font-mono-tech uppercase text-purple-300 mb-2.5">🔥 Сборник реальных панчей</h4>
-          <div id="hof-punches-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-        <div>
-          <h4 class="text-xs sm:text-sm font-mono-tech uppercase text-slate-300 mb-2.5">📜 История баттлов</h4>
-          <div id="hof-history-list" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: AI BOT LYRICS VIEWER -->
-  <div id="modal-bot-lyrics" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="cyber-panel rounded-3xl max-w-xl w-full max-h-[82vh] flex flex-col border border-purple-400/45 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-        <h3 id="bot-lyrics-title" class="font-display text-base sm:text-lg font-black uppercase text-purple-200">📜 Куплет ИИ-соперника</h3>
-        <button id="btn-close-bot-lyrics" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200">✕</button>
-      </div>
-      <div id="bot-lyrics-content" class="p-5 overflow-y-auto space-y-2 text-sm sm:text-base text-slate-100 leading-relaxed"></div>
-    </div>
-  </div>
-
-  <!-- PERSISTENT TOP BAR -->
-  <nav id="global-topbar" class="max-w-7xl mx-auto px-3 sm:px-4 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2">
-    <div class="cyber-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 border border-white/15">
-      <span id="score-p1-name" class="text-xs sm:text-sm font-black neon-p1-text uppercase">MC ЛЁД</span>
-      <span id="score-p1-val" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 font-mono-tech font-black text-sm text-white">0</span>
-      <span class="text-slate-500 font-black">:</span>
-      <span id="score-p2-val" class="px-2 py-0.5 rounded-lg bg-rose-500/20 border border-rose-400/40 font-mono-tech font-black text-sm text-white">0</span>
-      <span id="score-p2-name" class="text-xs sm:text-sm font-black neon-p2-text uppercase">MC МОРОЗ</span>
-      <button id="btn-reset-score" type="button" title="Сбросить счёт" class="ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs text-slate-300">↺</button>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-      <button id="btn-tv-landscape" type="button" class="opt-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-cyan-200">
-        <span>📺</span><span>ТВ-режим (16:9)</span>
-      </button>
-      <button id="btn-fullscreen" type="button" class="opt-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-slate-200">
-        <span>⛶</span><span class="hidden md:inline">На весь экран</span>
-      </button>
-      <button id="btn-open-hof" type="button" class="opt-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs sm:text-sm font-bold text-amber-200">
-        <span>🏆</span><span class="hidden sm:inline">Зал Славы</span>
-        <span id="hof-count-badge" class="px-1.5 py-0.5 rounded-md bg-amber-400 text-black font-mono-tech text-[11px] font-black">0</span>
-      </button>
-      <button id="btn-toggle-sfx" type="button" title="Звуковые эффекты" class="opt-btn inline-flex items-center px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs sm:text-sm">
-        <span id="sfx-icon">🔊</span>
-      </button>
-      <button id="btn-open-apikey" type="button" class="opt-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-mono-tech text-slate-200">
-        <span>🔑</span><span id="apikey-btn-label" class="hidden sm:inline">API Ключ</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ========================================================= -->
-  <!-- SCREEN 1: SETUP SCREEN                                    -->
-  <!-- ========================================================= -->
-  <main id="screen-setup" class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5">
-    <header id="setup-header" class="text-center mb-4">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[11px] font-mono-tech text-cyan-300 mb-1.5">
-        <span>❄️</span>
-        <span>v5.0 • WAV 16kHz МИКРОФОН • 100% ЧЕСТНЫЙ СУДЬЯ • 16:9 ТВ</span>
-      </div>
-      <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight uppercase italic">
-        <span class="neon-p1-text">COLD</span>
-        <span class="text-white mx-1">RHYME</span>
-        <span class="neon-p2-text">ARENA</span>
-        <span class="text-xs sm:text-base not-italic align-top text-cyan-300 font-mono-tech ml-1">v5.0</span>
-      </h1>
-    </header>
-
-    <div id="setup-card" class="cyber-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-
-      <!-- MODE TABS: PvP vs PvE -->
-      <section class="grid grid-cols-2 gap-3">
-        <button id="tab-mode-pvp" type="button" class="opt-btn py-3.5 px-4 rounded-2xl border border-white/15 bg-white/5 font-black text-sm sm:text-lg uppercase flex items-center justify-center gap-2">
-          <span>⚔️</span><span>1 на 1 (PvP)</span>
-        </button>
-        <button id="tab-mode-pve" type="button" class="opt-btn py-3.5 px-4 rounded-2xl border border-white/15 bg-white/5 font-black text-sm sm:text-lg uppercase flex items-center justify-center gap-2">
-          <span>🤖</span><span>Против ИИ (PvE)</span>
-        </button>
-      </section>
-
-      <!-- PvP PLAYERS -->
-      <section id="panel-pvp" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="rounded-2xl p-3.5 bg-cyan-950/20 border border-cyan-400/40">
-          <label for="input-p1" class="block text-xs font-mono-tech uppercase text-cyan-300 mb-1.5">Игрок 1 (Неон Лёд)</label>
-          <input id="input-p1" type="text" maxlength="18" value="MC ЛЁД"
-            class="w-full bg-black/50 border border-cyan-400/40 focus:border-cyan-300 rounded-xl px-3.5 py-2.5 text-base sm:text-lg font-black text-white uppercase outline-none" />
-        </div>
-        <div class="rounded-2xl p-3.5 bg-rose-950/20 border border-rose-500/40">
-          <label for="input-p2" class="block text-xs font-mono-tech uppercase text-rose-400 mb-1.5">Игрок 2 (Неон Мороз)</label>
-          <input id="input-p2" type="text" maxlength="18" value="MC МОРОЗ"
-            class="w-full bg-black/50 border border-rose-500/40 focus:border-rose-400 rounded-xl px-3.5 py-2.5 text-base sm:text-lg font-black text-white uppercase outline-none" />
-        </div>
-      </section>
-
-      <!-- PvE CHARACTER SELECTOR -->
-      <section id="panel-pve" class="hidden space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="rounded-2xl p-3.5 bg-cyan-950/20 border border-cyan-400/40">
-            <label for="input-pve-player" class="block text-xs font-mono-tech uppercase text-cyan-300 mb-1.5">Твой никнейм</label>
-            <input id="input-pve-player" type="text" maxlength="18" value="MC ЛЁД"
-              class="w-full bg-black/50 border border-cyan-400/40 rounded-xl px-3.5 py-2 text-base font-black text-white uppercase outline-none" />
-          </div>
-          <div class="rounded-2xl p-3.5 bg-purple-950/25 border border-purple-400/35">
-            <div class="text-xs font-mono-tech uppercase text-purple-300 mb-1.5">Кто ходит первым</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-pvefirst="player" class="opt-btn pvefirst-btn py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-black">Я</button>
-              <button type="button" data-pvefirst="ai" class="opt-btn pvefirst-btn py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-black">Бот</button>
-              <button type="button" data-pvefirst="random" class="opt-btn pvefirst-btn py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-black">Рандом</button>
+            <div class="toggle-row">
+              <span>⚖️ ИИ-Судья (Gemini)<small>Слушает реальный WAV и оценивает без выдумок</small></span>
+              <label class="switch"><input type="checkbox" id="chkJudge" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>📺 Режим колонок / ТВ<small>Приглушает бит до 65% во время записи</small></span>
+              <label class="switch"><input type="checkbox" id="chkTvAudio" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>🎛️ Сырой звук (откл. шумодав)<small>Чинит «тишину» на Android и Bluetooth-микрофонах</small></span>
+              <label class="switch"><input type="checkbox" id="chkRawAudio" checked><span class="slider"></span></label>
             </div>
           </div>
-          <button id="toggle-ai-tts" type="button" class="opt-btn flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-purple-950/25 border border-purple-400/35 text-left">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-white">🔊 Озвучка ИИ (TTS)</div>
-              <div class="text-[11px] text-slate-400">Голос персонажа в такт</div>
-            </div>
-            <div id="tts-track" class="toggle-track w-12 h-6 rounded-full bg-purple-500 p-0.5 shrink-0 flex items-center">
-              <div id="tts-thumb" class="toggle-thumb w-5 h-5 rounded-full bg-white shadow translate-x-6"></div>
-            </div>
-          </button>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="char-grid"></div>
-        <div id="custom-char-box" class="hidden rounded-2xl p-4 bg-purple-950/30 border border-purple-400/50 grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-mono-tech text-purple-300 mb-1">Эмодзи</label>
-            <input id="custom-emoji" type="text" maxlength="4" value="🐱" class="w-full bg-black/50 border border-purple-400/40 rounded-xl px-3 py-2 text-center text-xl outline-none" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-[11px] font-mono-tech text-purple-300 mb-1">Имя персонажа</label>
-            <input id="custom-name" type="text" maxlength="20" value="Кот-Миллиардер" class="w-full bg-black/50 border border-purple-400/40 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
-          </div>
-          <div class="sm:col-span-6">
-            <label class="block text-[11px] font-mono-tech text-purple-300 mb-1">Характер / стиль рэпа</label>
-            <input id="custom-style" type="text" maxlength="80" value="Высокомерный кот-криптоинвестор, хвастается кормом и яхтами" class="w-full bg-black/50 border border-purple-400/40 rounded-xl px-3 py-2 text-sm text-white outline-none" />
-          </div>
-        </div>
-      </section>
 
-      <!-- ========================================================= -->
-      <!-- ROCK-SOLID v5.0 MIC DIAGNOSTIC & WAV TEST PANEL           -->
-      <!-- ========================================================= -->
-      <section class="rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-cyan-950/40 via-slate-900/70 to-purple-950/40 border border-cyan-400/35 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">🎙️</span>
-            <div>
-              <h2 class="text-sm font-black uppercase text-white">Микрофон v5.0 (WAV 16kHz + Диагностика)</h2>
-              <div id="mic-status-text" class="text-xs font-mono-tech text-slate-400">Статус: не проверен — нажми «Проверить»</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-test-mic" type="button"
-              class="opt-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-xs sm:text-sm">
-              <span>🎙️</span><span id="mic-test-label">Проверить микрофон</span>
-            </button>
-            <button id="btn-test-rec3" type="button"
-              class="opt-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-bold text-xs sm:text-sm">
-              <span>🔴</span><span id="rec3-label">Тест записи (3 сек)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Device Selector & Raw Sound Toggle -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div class="flex flex-col justify-center p-2.5 rounded-xl bg-black/45 border border-white/10">
-            <label for="select-mic-device" class="text-[10px] font-mono-tech uppercase text-cyan-300 mb-1">Источник микрофона (Телефон / Bluetooth)</label>
-            <select id="select-mic-device" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
-              <option value="">По умолчанию (выберите после проверки)</option>
+          <div>
+            <label class="label" for="selMicDevice">Выбор микрофона (включая Bluetooth)</label>
+            <select id="selMicDevice" style="margin-bottom:8px;">
+              <option value="">По умолчанию (системный)</option>
             </select>
-          </div>
 
-          <button id="toggle-raw-mic" type="button" class="opt-btn flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/45 border border-emerald-400/35 text-left">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-emerald-300">🎛️ Сырой звук (откл. шумодав)</div>
-              <div class="text-[11px] text-slate-400">Фиксит пустой звук (0.000) на Android и Bluetooth</div>
+            <div class="row">
+              <button id="btnTestMic" type="button" class="cyan" style="flex:1;">🎙️ Проверить микрофон</button>
+              <button id="btnTestRec" type="button" class="pink" style="flex:1;">🔴 Тест записи (3 сек)</button>
             </div>
-            <div id="raw-track" class="toggle-track w-11 h-6 rounded-full bg-emerald-500 p-0.5 shrink-0 flex items-center">
-              <div id="raw-thumb" class="toggle-thumb w-5 h-5 rounded-full bg-white shadow translate-x-5"></div>
-            </div>
-          </button>
-        </div>
 
-        <!-- Live Diagnostic Meter & Status Pills -->
-        <div id="mic-diag-panel" class="hidden space-y-2.5 pt-1">
-          <div class="flex flex-wrap gap-1.5 text-[11px] font-mono-tech">
-            <span id="diag-pill-device" class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">Устройство: —</span>
-            <span id="diag-pill-state" class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">State: —</span>
-            <span id="diag-pill-muted" class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">Muted: —</span>
-            <span id="diag-pill-flow" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200">Ожидание кадров...</span>
-          </div>
+            <div class="meter-wrap"><div class="meter-fill" id="setupMeter"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">
+              <span id="micLevelText">Уровень: 0%</span>
+              <span id="micClipText"></span>
+            </div>
 
-          <div class="space-y-1">
-            <div class="flex justify-between text-[11px] font-mono-tech text-slate-300">
-              <span>Уровень сигнала (RMS / dB)</span>
-              <span id="mic-db-label" class="text-cyan-300 font-bold">RMS: 0.0000 (-∞ dB)</span>
+            <div id="micDiagBox" class="diag-box"></div>
+            <div id="testAudioWrap" style="display:none; margin-top:6px;">
+              <audio id="testAudioPlayer" controls></audio>
             </div>
-            <div class="w-full h-3.5 rounded-full bg-black/70 border border-white/15 overflow-hidden p-0.5">
-              <div id="mic-meter-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-rose-500 transition-all duration-75"></div>
-            </div>
-          </div>
-
-          <!-- Flat Silence Warning Box -->
-          <div id="mic-zero-warning" class="hidden rounded-2xl p-3 bg-rose-950/70 border border-rose-500/70 space-y-2">
-            <div class="text-xs sm:text-sm font-black text-rose-200">
-              ⚠️ ПОТОК ПУСТОЙ (0.000) — браузер/песочница или Bluetooth отдаёт мёртвую тишину!
-            </div>
-            <p class="text-[11px] sm:text-xs text-rose-100/90 leading-relaxed">
-              Часто встроенное окно Preview внутри чата блокирует реальный звук микрофона даже после нажатия «Разрешить». Попробуй переключить режим «Сырой звук» или выбери другой микрофон. Если всё равно 0.000 — скачай файл и открой по HTTPS в обычном Chrome.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <button id="btn-fix-raw" type="button" class="opt-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-black font-black text-xs">Переключить «Сырой звук»</button>
-              <button id="btn-fix-retry" type="button" class="opt-btn px-3 py-1.5 rounded-xl bg-white/15 text-white font-bold text-xs">Перезапустить микрофон</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3-Second WAV Test Playback Box -->
-        <div id="mic-test3-result" class="hidden rounded-2xl p-3 bg-black/50 border border-cyan-400/30 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="test3-verdict" class="text-xs sm:text-sm font-black text-emerald-300">✅ Голос обнаружен!</span>
-            <span id="test3-stats" class="text-[11px] font-mono-tech text-slate-400">WAV 16kHz</span>
-          </div>
-          <audio id="test3-audio" controls class="w-full h-9"></audio>
-        </div>
-
-        <!-- TV Speaker Ducking & AI Judge Toggles -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="toggle-tv-mode" type="button" class="opt-btn flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/40 border border-white/10 text-left">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-white">📺 Режим колонок / ТВ</div>
-              <div class="text-[11px] text-slate-400">Приглушает бит до 55% во время записи</div>
-            </div>
-            <div id="tv-track" class="toggle-track w-11 h-6 rounded-full bg-cyan-500 p-0.5 shrink-0 flex items-center">
-              <div id="tv-thumb" class="toggle-thumb w-5 h-5 rounded-full bg-white shadow translate-x-5"></div>
-            </div>
-          </button>
-
-          <button id="toggle-ai-judge" type="button" class="opt-btn flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/40 border border-white/10 text-left">
-            <div>
-              <div class="text-xs sm:text-sm font-bold text-white">⚖️ Честный ИИ-Судья (Gemini)</div>
-              <div class="text-[11px] text-slate-400">Слушает WAV, не выдумывает при тишине</div>
-            </div>
-            <div id="judge-track" class="toggle-track w-11 h-6 rounded-full bg-purple-500 p-0.5 shrink-0 flex items-center">
-              <div id="judge-thumb" class="toggle-thumb w-5 h-5 rounded-full bg-white shadow translate-x-5"></div>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- BPM & BEAT STYLE -->
-      <section>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">🎵 Скорость и стиль бита (BPM)</h2>
-          <button id="btn-preview-beat" type="button" class="opt-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200">
-            <span id="preview-icon">🔊</span><span id="preview-label">Прослушать бит</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <button type="button" data-bpm="85" class="opt-btn bpm-btn text-left p-3 rounded-2xl border border-white/10 bg-white/5">
-            <div class="text-lg sm:text-xl font-black font-mono-tech">85 <span class="text-xs font-normal text-slate-400">BPM</span></div>
-            <div class="text-xs font-bold text-cyan-300">Lo-Fi / Чилл</div>
-          </button>
-          <button type="button" data-bpm="95" class="opt-btn bpm-btn text-left p-3 rounded-2xl border border-white/10 bg-white/5">
-            <div class="text-lg sm:text-xl font-black font-mono-tech">95 <span class="text-xs font-normal text-slate-400">BPM</span></div>
-            <div class="text-xs font-bold text-cyan-300">Boom-Bap / Олдскул</div>
-          </button>
-          <button type="button" data-bpm="128" class="opt-btn bpm-btn text-left p-3 rounded-2xl border border-white/10 bg-white/5">
-            <div class="text-lg sm:text-xl font-black font-mono-tech">128 <span class="text-xs font-normal text-slate-400">BPM</span></div>
-            <div class="text-xs font-bold text-cyan-300">Grime / Быстрый</div>
-          </button>
-          <button type="button" data-bpm="140" class="opt-btn bpm-btn text-left p-3 rounded-2xl border border-white/10 bg-white/5">
-            <div class="text-lg sm:text-xl font-black font-mono-tech">140 <span class="text-xs font-normal text-slate-400">BPM</span></div>
-            <div class="text-xs font-bold text-cyan-300">Trap / Drill Хардкор</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- BARS, SCHEME, ROUNDS, WORD MODE, RATING -->
-      <section class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/10">
-          <div class="text-[11px] font-mono-tech uppercase text-slate-400 mb-2">Тактов на ход</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-bars="4" class="opt-btn bars-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">4</button>
-            <button type="button" data-bars="8" class="opt-btn bars-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">8</button>
-            <button type="button" data-bars="12" class="opt-btn bars-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">12</button>
-          </div>
-        </div>
-        <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/10">
-          <div class="text-[11px] font-mono-tech uppercase text-slate-400 mb-2">Схема рифм</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-scheme="AABB" class="opt-btn scheme-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-xs">AABB</button>
-            <button type="button" data-scheme="AAAA" class="opt-btn scheme-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-xs">AAAA</button>
-          </div>
-        </div>
-        <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/10">
-          <div class="text-[11px] font-mono-tech uppercase text-slate-400 mb-2">Раунды</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-rounds="1" class="opt-btn rounds-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">1</button>
-            <button type="button" data-rounds="2" class="opt-btn rounds-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">2</button>
-            <button type="button" data-rounds="3" class="opt-btn rounds-btn py-2 rounded-xl border border-white/10 bg-white/5 font-black text-sm">3</button>
-          </div>
-        </div>
-        <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/10">
-          <div class="text-[11px] font-mono-tech uppercase text-slate-400 mb-2">Режим слов</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-wordmode="story" class="opt-btn wordmode-btn py-2 px-1 rounded-xl border border-white/10 bg-white/5 font-black text-xs">📖 Сюжет</button>
-            <button type="button" data-wordmode="chaos" class="opt-btn wordmode-btn py-2 px-1 rounded-xl border border-white/10 bg-white/5 font-black text-xs">🌪️ Хаос</button>
-          </div>
-        </div>
-        <div class="rounded-2xl p-3 bg-white/[0.03] border border-white/10">
-          <div class="text-[11px] font-mono-tech uppercase text-slate-400 mb-2">Цензура</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-rating="safe" class="opt-btn rating-btn py-2 px-1 rounded-xl border border-white/10 bg-white/5 font-black text-xs">🛡️ Сейф</button>
-            <button type="button" data-rating="explicit" class="opt-btn rating-btn py-2 px-1 rounded-xl border border-white/10 bg-white/5 font-black text-xs">🤬 18+</button>
           </div>
         </div>
       </section>
+    </div>
 
-      <!-- ACTION BUTTONS -->
-      <section class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
-        <button id="btn-randomize" type="button" class="opt-btn sm:col-span-5 py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg uppercase bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white shadow-lg border border-purple-300/30">
-          🎲 ПОЛНЫЙ РАНДОМ
-        </button>
-        <button id="btn-start-battle" type="button" class="opt-btn sm:col-span-7 py-3.5 px-6 rounded-2xl font-black text-lg sm:text-2xl uppercase bg-gradient-to-r from-cyan-400 via-blue-500 to-rose-500 hover:brightness-110 text-white shadow-xl border border-white/25">
-          🔥 НАЧАТЬ БАТТЛ
-        </button>
-      </section>
+    <div class="start-wrap">
+      <button id="btnStartBattle" type="button" class="btn-start pink">🔥 НАЧАТЬ БАТТЛ</button>
     </div>
   </main>
 
-  <!-- ========================================================= -->
-  <!-- SCREEN 2: LOADING SCREEN                                  -->
-  <!-- ========================================================= -->
-  <section id="screen-loading" class="hidden fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#06060e]/95 backdrop-blur-xl px-6 text-center">
-    <div class="relative w-24 h-24 mb-6">
-      <div class="absolute inset-0 rounded-full border-4 border-cyan-400/20"></div>
-      <div class="absolute inset-0 rounded-full border-4 border-t-cyan-400 border-r-rose-500 animate-spin"></div>
-      <div class="absolute inset-0 flex items-center justify-center text-3xl">🎤</div>
-    </div>
-    <h2 id="loading-title" class="font-display text-2xl sm:text-4xl font-black uppercase text-white mb-2">Готовим арену...</h2>
-    <p id="loading-sub" class="text-slate-400 text-sm sm:text-base max-w-md">Gemini подбирает свежие рифмы под выбранный режим</p>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- SCREEN 3: BATTLE ARENA (16:9 TV READY)                    -->
-  <!-- ========================================================= -->
-  <section id="screen-battle" class="hidden min-h-screen flex flex-col px-3 sm:px-5 py-2.5 sm:py-3 max-w-7xl mx-auto">
-    <div id="battle-grid">
-      <!-- LEFT COLUMN: STAGE, TRACK, DJ BOARD -->
-      <div class="flex flex-col justify-between gap-2.5 min-h-0 flex-1">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1 shrink-0">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-bold">
-            <span>🎯</span><span id="hud-topic" class="text-white uppercase tracking-wide">—</span>
-          </div>
-          <div class="flex items-center gap-2 font-mono-tech text-xs sm:text-base font-extrabold">
-            <span id="hud-round" class="px-2.5 py-1 rounded-lg bg-white/10 text-white">РАУНД 1/1</span>
-            <span id="hud-bar-counter" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">ТАКТ 1 / 8</span>
-          </div>
+  <!-- ARENA SCREEN -->
+  <section id="screenArena" class="screen">
+    <div class="arena-wrap">
+      <div class="arena-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="arenaRoundBadge" style="color:var(--cyan);">Раунд 1/1</strong>
+          <span id="arenaBpmBadge" style="color:var(--muted);font-size:0.85rem;">95 BPM</span>
+          <span class="rec-badge" id="recBadge">● REC</span>
         </div>
-
-        <div class="relative flex-1 flex flex-col justify-center items-center cyber-panel rounded-3xl p-4 sm:p-6 border-2 border-white/10 overflow-hidden min-h-[260px]">
-          <div id="stage-human-box" class="text-center w-full mb-4 sm:mb-6">
-            <div class="text-[11px] sm:text-xs font-mono-tech uppercase tracking-widest text-slate-400 mb-1.5">
-              ЗАКРОЙ ТАКТ СЛОВОМ НА 4-Й УДАР (ОКОНЧАНИЯ МОЖНО МЕНЯТЬ)
-            </div>
-            <div id="arena-current-word" class="hero-word font-display font-black uppercase tracking-tight text-4xl sm:text-6xl lg:text-7xl break-words leading-tight text-cyan-200">—</div>
-          </div>
-
-          <div id="stage-ai-box" class="hidden text-center w-full mb-4 sm:mb-6 px-2">
-            <div class="text-[11px] sm:text-xs font-mono-tech uppercase tracking-widest text-purple-300 mb-2">
-              🤖 КУПЛЕТ СОПЕРНИКА (СЛУШАЙ И ГОТОВЬ ОТВЕТ)
-            </div>
-            <div id="arena-ai-lyric" class="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-snug break-words">—</div>
-          </div>
-
-          <div class="w-full max-w-3xl px-2 sm:px-5 mb-4 sm:mb-5">
-            <div class="relative h-12 sm:h-14 flex items-center">
-              <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="arena-track-fill" class="h-full w-0 bg-cyan-400"></div>
-              </div>
-              <div class="absolute inset-0 flex items-center justify-between px-1">
-                <div class="flex flex-col items-center"><span id="arena-dot-0" class="beat-dot w-4 h-4 rounded-full bg-white/25"></span><span class="text-[10px] font-mono-tech text-slate-500 mt-1.5">1</span></div>
-                <div class="flex flex-col items-center"><span id="arena-dot-1" class="beat-dot w-4 h-4 rounded-full bg-white/25"></span><span class="text-[10px] font-mono-tech text-slate-500 mt-1.5">2</span></div>
-                <div class="flex flex-col items-center"><span id="arena-dot-2" class="beat-dot w-4 h-4 rounded-full bg-white/25"></span><span class="text-[10px] font-mono-tech text-slate-500 mt-1.5">3</span></div>
-                <div class="flex flex-col items-center"><span id="arena-dot-3" class="beat-dot w-6 h-6 rounded-full bg-white/35 border-2 border-cyan-400/70"></span><span class="text-[10px] font-mono-tech text-cyan-300 font-bold mt-1">РИФМА!</span></div>
-              </div>
-              <div id="arena-ball" class="rhyme-ball rhyme-ball-p1"></div>
-            </div>
-          </div>
-
-          <div class="w-full max-w-2xl rounded-2xl bg-black/45 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-3">
-            <span id="next-label" class="text-[11px] sm:text-xs font-mono-tech uppercase text-slate-400 shrink-0">Следующее →</span>
-            <span id="arena-next-word" class="text-base sm:text-xl lg:text-2xl font-black text-slate-200 truncate">—</span>
-          </div>
-
-          <!-- Countdown / Turn Handoff Overlay -->
-          <div id="arena-overlay" class="hidden absolute inset-0 z-30 rounded-3xl bg-[#06060e]/93 backdrop-blur-md flex flex-col items-center justify-center text-center p-5">
-            <div id="overlay-kicker" class="text-xs sm:text-xl font-mono-tech font-bold uppercase tracking-widest text-amber-300 mb-2">ПРИГОТОВИТЬСЯ</div>
-            <div id="overlay-player" class="font-display text-2xl sm:text-5xl font-black uppercase italic mb-3">MC ЛЁД</div>
-            <div id="overlay-count" class="font-display text-5xl sm:text-7xl font-black text-white count-pop">3</div>
-          </div>
-        </div>
-
-        <!-- DJ Soundboard -->
-        <div class="cyber-panel rounded-2xl p-2 grid grid-cols-4 gap-1.5 shrink-0">
-          <button type="button" data-sfx="airhorn" class="dj-btn opt-btn py-2 px-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] sm:text-xs font-black text-amber-200">[1] 📣 Сирена</button>
-          <button type="button" data-sfx="crowd" class="dj-btn opt-btn py-2 px-1 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/40 text-[11px] sm:text-xs font-black text-purple-200">[2] 😱 Толпа</button>
-          <button type="button" data-sfx="freeze" class="dj-btn opt-btn py-2 px-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-[11px] sm:text-xs font-black text-cyan-200">[3] 🥶 Мороз</button>
-          <button type="button" data-sfx="drop" class="dj-btn opt-btn py-2 px-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-[11px] sm:text-xs font-black text-rose-200">[4] 💥 Дроп</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="rngBeatVol" style="font-size:0.8rem;color:var(--muted);">🔊 Бит</label>
+          <input type="range" id="rngBeatVol" min="0" max="100" value="75" style="width:90px;">
+          <button id="btnAbortBattle" type="button" class="danger" style="padding:6px 10px;">⏹ Стоп</button>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: PROFILE, REC, SILENCE/CLIP ALERTS, WAVEFORM, CONTROLS -->
-      <aside class="cyber-panel rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 shrink-0">
-        <div class="text-center space-y-2">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-mono-tech">
-            <span id="hud-bpm" class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-cyan-300">95 BPM</span>
-            <span id="hud-mode" class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-purple-300">СЮЖЕТ</span>
-          </div>
+      <div class="stage" id="arenaStage">
+        <div class="countdown-overlay" id="countdownOverlay">
+          <div class="countdown-num" id="countdownNum">3</div>
+          <div class="countdown-sub" id="countdownSub">Приготовься...</div>
+        </div>
 
-          <div class="py-2 flex flex-col items-center justify-center">
-            <div id="arena-avatar" class="text-5xl sm:text-6xl mb-2 transition-transform">🎤</div>
-            <div id="hud-player-badge" class="px-3.5 py-1.5 rounded-xl border-2 font-black text-base sm:text-xl uppercase tracking-wide w-full truncate">MC ЛЁД</div>
-            <div id="arena-role-sub" class="text-[11px] font-mono-tech text-slate-400 mt-1">ТВОЙ ХОД — ЧИТАЙ В МИКРОФОН</div>
-          </div>
+        <div>
+          <div class="turn-banner" id="turnBanner">ХОДИТ: MC ЛЁД</div>
+          <div class="bar-meta" id="barMeta">Такт 1 из 4 • Схема AABB</div>
+        </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-1.5 min-h-[28px]">
-            <div id="hud-rec-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-xl bg-red-500/20 border border-red-500/60 text-red-300 font-mono-tech font-extrabold text-xs">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500 rec-dot"></span><span>● REC WAV</span>
-            </div>
-            <div id="hud-clip-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-500/25 border border-orange-400 text-orange-200 font-mono-tech font-extrabold text-xs animate-pulse">
-              ⚠️ ПЕРЕГРУЗ
-            </div>
-            <div id="hud-silence-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 font-mono-tech font-extrabold text-xs animate-pulse">
-              ⚠️ ТИШИНА
-            </div>
+        <div class="beat-track">
+          <div class="beat-ball" id="beatBall"></div>
+          <div class="beat-dots">
+            <div class="beat-cell" id="beat0">1</div>
+            <div class="beat-cell" id="beat1">2</div>
+            <div class="beat-cell" id="beat2">3</div>
+            <div class="beat-cell rhyme-beat" id="beat3">4 🔥</div>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-black/45 border border-white/10 p-2.5 space-y-1">
-          <div class="flex justify-between text-[10px] font-mono-tech uppercase text-slate-400">
-            <span id="viz-label">🎙️ ГОЛОС (WAV)</span>
-            <span id="viz-rms-live" class="text-cyan-300">RMS: 0.00</span>
-          </div>
-          <canvas id="voice-canvas" class="w-full h-14 block"></canvas>
+        <div class="word-stage">
+          <div class="word-label" id="wordLabel">РИФМУЙ НА 4-Й УДАР:</div>
+          <div class="target-word" id="targetWord">ПОДГОТОВКА...</div>
+          <div class="ai-karaoke" id="aiKaraoke"></div>
+          <div class="next-word" id="nextWordPreview">Дальше: <strong>—</strong></div>
         </div>
+      </div>
 
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10">
-            <button id="btn-mute" type="button" title="Вкл/Выкл бит" class="text-base">🔊</button>
-            <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.8" class="w-full accent-cyan-400 cursor-pointer" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-pause" type="button" class="opt-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs sm:text-sm">⏸ Пауза</button>
-            <button id="btn-exit" type="button" class="opt-btn py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 font-bold text-xs sm:text-sm">✕ Выход</button>
-          </div>
+      <div class="arena-bottom">
+        <canvas id="waveCanvas" width="600" height="54"></canvas>
+        <div class="sfx-bar">
+          <button type="button" data-sfx="siren">[1] 📣 Сирена</button>
+          <button type="button" data-sfx="crowd">[2] 😱 Толпа</button>
+          <button type="button" data-sfx="freeze">[3] 🥶 Мороз</button>
+          <button type="button" data-sfx="drop">[4] 💥 Дроп</button>
         </div>
-      </aside>
+      </div>
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- SCREEN 4: AI JUDGE LOADING SCREEN                         -->
-  <!-- ========================================================= -->
-  <section id="screen-judging" class="hidden fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#06060e]/95 backdrop-blur-xl px-6 text-center">
-    <div class="text-6xl sm:text-7xl mb-5 animate-bounce">🥶</div>
-    <div class="flex items-end justify-center gap-2 h-14 mb-6">
-      <div class="eq-bar w-2.5 h-12 rounded-full bg-cyan-400" style="animation-delay:0s"></div>
-      <div class="eq-bar w-2.5 h-12 rounded-full bg-blue-400" style="animation-delay:0.15s"></div>
-      <div class="eq-bar w-2.5 h-12 rounded-full bg-purple-400" style="animation-delay:0.3s"></div>
-      <div class="eq-bar w-2.5 h-12 rounded-full bg-rose-500" style="animation-delay:0.45s"></div>
-      <div class="eq-bar w-2.5 h-12 rounded-full bg-cyan-300" style="animation-delay:0.6s"></div>
-    </div>
-    <h2 class="font-display text-2xl sm:text-4xl font-black uppercase text-white mb-3">🧊 Честный судья слушает WAV...</h2>
-    <p id="judging-status" class="text-cyan-300 font-mono-tech text-sm sm:text-lg max-w-lg">Проверяю, был ли вообще голос...</p>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- SCREEN 5: VERDICT SCREEN                                  -->
-  <!-- ========================================================= -->
-  <section id="screen-verdict" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5 space-y-4">
-    <div class="cyber-panel rounded-3xl p-4 sm:p-6 text-center border-2 border-cyan-400/40">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-xs font-mono-tech text-cyan-300 mb-2">
-        <span>⚖️</span><span id="verdict-badge">ЧЕСТНЫЙ ВЕРДИКТ GEMINI v5.0</span>
-      </div>
-      <h2 id="verdict-winner" class="font-display text-2xl sm:text-5xl font-black uppercase italic text-white mb-2">—</h2>
-      <p id="verdict-headline" class="text-sm sm:text-lg font-bold text-slate-200 max-w-3xl mx-auto">—</p>
-
-      <div id="manual-winner-box" class="hidden mt-4 pt-3 border-t border-white/10">
-        <div class="text-xs font-mono-tech uppercase text-amber-300 mb-2">Выберите победителя вручную:</div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button id="btn-manual-p1" type="button" class="opt-btn px-4 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400 text-white font-black text-xs sm:text-sm uppercase">👑 Игрок 1</button>
-          <button id="btn-manual-draw" type="button" class="opt-btn px-4 py-2 rounded-xl bg-purple-500/25 border border-purple-400 text-white font-black text-xs sm:text-sm uppercase">🤝 Ничья</button>
-          <button id="btn-manual-p2" type="button" class="opt-btn px-4 py-2 rounded-xl bg-rose-500/25 border border-rose-400 text-white font-black text-xs sm:text-sm uppercase">👑 Игрок 2</button>
-        </div>
-      </div>
+  <!-- VERDICT SCREEN -->
+  <section id="screenVerdict" class="screen">
+    <div id="verdictLoading" class="card" style="text-align:center; padding:34px 16px; display:none;">
+      <div class="spinner"></div>
+      <h3 style="justify-content:center; margin-top:8px;">⚖️ ИИ-Судья слушает ваши куплеты...</h3>
+      <p style="color:var(--muted); font-size:0.88rem;">Анализируем реальный WAV-звук, ритм, рифму и панчи</p>
     </div>
 
-    <div id="verdict-error-box" class="hidden rounded-2xl p-3.5 bg-rose-950/50 border border-rose-500/60 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="text-xs sm:text-sm text-rose-200"><strong>Ошибка ИИ-судьи:</strong> <span id="verdict-error-msg">Записи сохранены!</span></div>
-      <button id="btn-retry-inline" type="button" class="opt-btn px-4 py-2 rounded-xl bg-rose-500 text-white font-black text-xs uppercase">🔄 Повторить</button>
-    </div>
+    <div id="verdictContent" style="display:none;">
+      <div class="verdict-hero">
+        <div class="winner-title" id="verdictWinner">🏆 ПОБЕДИТЕЛЬ</div>
+        <div id="verdictTempBadge" class="temp-badge temp-cold">🥶 -45°C</div>
+        <div class="roast-box" id="verdictRoast"></div>
+        <div id="verdictNote" style="font-size:0.78rem; color:var(--gold); margin-top:8px;"></div>
+      </div>
 
-    <!-- Side-by-Side Scorecards -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Participant 1 -->
-      <div class="cyber-panel rounded-3xl p-4 sm:p-5 border-2 border-cyan-400/40 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-[11px] font-mono-tech text-cyan-300 uppercase">Игрок 1</span>
-              <span id="card-p1-speech-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-bold bg-emerald-500/20 text-emerald-300">🎙️ Голос услышан</span>
-            </div>
-            <h3 id="card-p1-name" class="font-display text-xl sm:text-2xl font-black uppercase neon-p1-text">MC ЛЁД</h3>
-          </div>
-          <div class="text-right">
-            <div id="card-p1-temp" class="font-display text-2xl sm:text-3xl font-black text-cyan-300">0°C</div>
-            <div id="card-p1-rank" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-[10px] font-mono-tech font-bold text-cyan-200">—</div>
-          </div>
-        </div>
-        <div class="w-full h-3.5 rounded-full bg-black/60 border border-white/10 overflow-hidden p-0.5">
-          <div id="card-p1-thermo" class="score-fill h-full w-0 rounded-full bg-gradient-to-r from-orange-500 via-sky-400 to-cyan-300"></div>
-        </div>
-        <div class="space-y-2 text-xs">
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🎵 Флоу / Бит</span><span id="p1-flow-val" class="font-mono-tech text-cyan-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p1-flow-bar" class="score-fill h-full w-0 bg-cyan-400"></div></div></div>
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🎯 Рифма</span><span id="p1-rhyme-val" class="font-mono-tech text-cyan-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p1-rhyme-bar" class="score-fill h-full w-0 bg-blue-400"></div></div></div>
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🧠 Смысл / Панчи</span><span id="p1-meaning-val" class="font-mono-tech text-cyan-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p1-meaning-bar" class="score-fill h-full w-0 bg-purple-400"></div></div></div>
-        </div>
-        <div class="rounded-2xl bg-black/50 border border-cyan-400/25 p-3 space-y-1.5">
-          <div class="text-[10px] font-mono-tech uppercase text-cyan-300">👂 Что реально услышал судья:</div>
-          <p id="card-p1-heard" class="text-xs text-slate-200">—</p>
-          <div class="text-[10px] font-mono-tech uppercase text-purple-300 pt-1">🥶 Цитаты:</div>
-          <p id="card-p1-quote" class="text-xs sm:text-sm text-slate-200 italic">—</p>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-2.5 space-y-1.5">
-          <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
-            <span>▶️ Послушать куплет (WAV)</span>
-            <span id="p1-wav-stats">—</span>
-          </div>
-          <audio id="audio-p1" controls class="w-full h-9"></audio>
+      <div class="grid-2" id="verdictCards"></div>
+
+      <div class="card" id="manualPickCard" style="margin-top:12px; text-align:center;">
+        <span class="label" style="margin-bottom:8px;">Выбрать / переопределить победителя вручную (для счёта сессии):</span>
+        <div class="row" style="justify-content:center;">
+          <button type="button" id="btnPickP1" class="cyan">Отдать победу Игроку 1</button>
+          <button type="button" id="btnPickP2" class="pink">Отдать победу Игроку 2</button>
         </div>
       </div>
 
-      <!-- Participant 2 -->
-      <div class="cyber-panel rounded-3xl p-4 sm:p-5 border-2 border-rose-500/40 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2 mb-0.5">
-              <span id="card-p2-label" class="text-[11px] font-mono-tech text-rose-400 uppercase">Игрок 2</span>
-              <span id="card-p2-speech-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-bold bg-emerald-500/20 text-emerald-300">🎙️ Голос услышан</span>
-            </div>
-            <h3 id="card-p2-name" class="font-display text-xl sm:text-2xl font-black uppercase neon-p2-text">MC МОРОЗ</h3>
-          </div>
-          <div class="text-right">
-            <div id="card-p2-temp" class="font-display text-2xl sm:text-3xl font-black text-rose-400">0°C</div>
-            <div id="card-p2-rank" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-[10px] font-mono-tech font-bold text-rose-200">—</div>
-          </div>
-        </div>
-        <div class="w-full h-3.5 rounded-full bg-black/60 border border-white/10 overflow-hidden p-0.5">
-          <div id="card-p2-thermo" class="score-fill h-full w-0 rounded-full bg-gradient-to-r from-orange-500 via-pink-500 to-cyan-300"></div>
-        </div>
-        <div class="space-y-2 text-xs">
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🎵 Флоу / Бит</span><span id="p2-flow-val" class="font-mono-tech text-rose-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p2-flow-bar" class="score-fill h-full w-0 bg-rose-500"></div></div></div>
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🎯 Рифма</span><span id="p2-rhyme-val" class="font-mono-tech text-rose-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p2-rhyme-bar" class="score-fill h-full w-0 bg-pink-500"></div></div></div>
-          <div><div class="flex justify-between font-bold mb-0.5"><span>🧠 Смысл / Панчи</span><span id="p2-meaning-val" class="font-mono-tech text-rose-300">0/10</span></div><div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div id="p2-meaning-bar" class="score-fill h-full w-0 bg-purple-400"></div></div></div>
-        </div>
-        <div class="rounded-2xl bg-black/50 border border-rose-400/25 p-3 space-y-1.5">
-          <div class="text-[10px] font-mono-tech uppercase text-rose-300">👂 Что реально услышал судья:</div>
-          <p id="card-p2-heard" class="text-xs text-slate-200">—</p>
-          <div class="text-[10px] font-mono-tech uppercase text-purple-300 pt-1">🥶 Цитаты:</div>
-          <p id="card-p2-quote" class="text-xs sm:text-sm text-slate-200 italic">—</p>
-        </div>
-        <div id="p2-wav-box" class="rounded-2xl bg-black/40 border border-white/10 p-2.5 space-y-1.5">
-          <div class="flex justify-between text-[10px] font-mono-tech text-slate-400">
-            <span>▶️ Послушать куплет (WAV)</span>
-            <span id="p2-wav-stats">—</span>
-          </div>
-          <audio id="audio-p2" controls class="w-full h-9"></audio>
-        </div>
-        <button id="btn-show-bot-lyrics" type="button" class="hidden opt-btn w-full py-2.5 px-4 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-bold text-xs sm:text-sm">
-          📜 Показать текст куплета бота
-        </button>
+      <div class="start-wrap">
+        <button type="button" id="btnRematch" class="btn-start cyan">⚡ МГНОВЕННЫЙ РЕВАНШ (СМЕНА ХОДА)</button>
+        <button type="button" id="btnBackSetup" class="btn-start ghost" style="flex:0 1 220px;">⚙️ В настройки</button>
       </div>
-    </div>
-
-    <!-- Judge's Roast + DJ Soundboard -->
-    <div class="cyber-panel rounded-3xl p-4 sm:p-5 border border-purple-400/35 space-y-3">
-      <div>
-        <div class="text-xs font-mono-tech uppercase text-purple-300 mb-1">🎤 Честный разбор от судьи</div>
-        <p id="verdict-roast" class="text-sm sm:text-base text-slate-100 leading-relaxed">—</p>
-      </div>
-      <div class="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-mono-tech text-slate-400 uppercase">🎛️ Хайп-пульт (1–4):</span>
-        <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
-          <button type="button" data-sfx="airhorn" class="dj-btn opt-btn py-1.5 px-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-black text-amber-200">[1] 📣</button>
-          <button type="button" data-sfx="crowd" class="dj-btn opt-btn py-1.5 px-2.5 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs font-black text-purple-200">[2] 😱</button>
-          <button type="button" data-sfx="freeze" class="dj-btn opt-btn py-1.5 px-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs font-black text-cyan-200">[3] 🥶</button>
-          <button type="button" data-sfx="drop" class="dj-btn opt-btn py-1.5 px-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs font-black text-rose-200">[4] 💥</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Rematch Controls -->
-    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-      <button id="btn-instant-rematch" type="button" class="opt-btn sm:col-span-7 py-3.5 px-5 rounded-2xl font-black text-sm sm:text-lg uppercase bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 text-white shadow-lg border border-white/20">
-        ⚡ МГНОВЕННЫЙ РЕВАНШ (смена хода)
-      </button>
-      <button id="btn-retry-judge" type="button" class="opt-btn sm:col-span-2 py-3.5 px-3 rounded-2xl font-black text-xs sm:text-sm uppercase bg-purple-600/30 border border-purple-400/50 text-purple-100">
-        🔄 Судья
-      </button>
-      <button id="btn-back-setup" type="button" class="opt-btn sm:col-span-3 py-3.5 px-4 rounded-2xl font-black text-sm uppercase bg-white/10 hover:bg-white/15 border border-white/15 text-white">
-        ⚙️ Настройки
-      </button>
     </div>
   </section>
+</div>
 
-  <!-- ========================================================= -->
-  <!-- JAVASCRIPT: COLD RHYME ARENA v5.0                         -->
-  <!-- ========================================================= -->
-  <script>
-    /* ============================================================
-       1. CONSTANTS, CHARACTERS & STATE
-    ============================================================ */
-    const STORAGE_KEYS = {
-      API_KEY: 'cold_rhyme_gemini_key',
-      SCORE: 'cold_rhyme_session_score_v5',
-      HOF: 'cold_rhyme_hall_of_fame_v5'
-    };
+<!-- API KEY MODAL -->
+<div class="modal-backdrop" id="modalApi">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🔑 Gemini API Ключ</h3>
+      <button type="button" class="ghost" data-close="modalApi">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; line-height:1.4;">
+      Ключ сохраняется локально в памяти твоего браузера и нужен для генерации свежих слов и честного ИИ-судьи.
+      Получить бесплатно можно на <strong>aistudio.google.com</strong> (с включённым VPN).
+    </p>
+    <label class="label" for="inpApiKey">Вставь ключ (начинается с AIza...)</label>
+    <input type="password" id="inpApiKey" placeholder="AIzaSy...">
+    <div class="row" style="margin-top:12px;">
+      <button type="button" id="btnSaveApi" class="green" style="flex:1;">💾 Сохранить ключ</button>
+      <button type="button" id="btnClearApi" class="danger">Удалить</button>
+    </div>
+  </div>
+</div>
 
-    const BPM_META = {
-      85:  { label: '85 BPM • Lo-Fi',       style: 'lofi' },
-      95:  { label: '95 BPM • Boom-Bap',    style: 'boombap' },
-      128: { label: '128 BPM • Грайм',      style: 'grime' },
-      140: { label: '140 BPM • Трэп/Дрилл', style: 'trap' }
-    };
+<!-- HALL OF FAME MODAL -->
+<div class="modal-backdrop" id="modalHof">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🏆 Зал Славы</h3>
+      <button type="button" class="ghost" data-close="modalHof">✕</button>
+    </div>
+    <div id="hofBody"></div>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" id="btnResetHof" class="danger" style="flex:1;">🗑️ Сбросить историю и счёт</button>
+    </div>
+  </div>
+</div>
 
-    const AI_CHARACTERS = [
-      {
-        id: 'golem', emoji: '🗿', name: 'Железный Голем', alias: 'MC Охранник', difficulty: 'Средний',
-        persona: 'Тяжёлый, прямолинейный Железный Голем из Майнкрафта. Читает про деревню, изумруды, железо и защиту жителей.',
-        pitch: 0.65, rate: 0.92,
-        fallbackLines: [
-          'Я охраняю эту деревню, со мной не шути, мой удар как тяжёлый слиток',
-          'Ты сунулся в гости к жителям зря, получишь в лицо от моих же калиток',
-          'На мне сто процентов литого железа, я не боюсь ни меча, ни кирки',
-          'Ты строишь из грязи свои рифмы-коробки, а я разнесу их на куски',
-          'Твой флоу как зомби на ярком рассвете — сгорает за пару секунд',
-          'Я вешу три тонны чистого стиля, забудь про изумрудный свой лут',
-          'Ты просишь пощады у местного кузнеца, но я уже вышел на тропу',
-          'Мои панчи летят как тыква на голову, я закрываю твою суету'
-        ]
-      },
-      {
-        id: 'teacher', emoji: '👨‍🏫', name: 'Злой Учитель', alias: 'MC Дневник', difficulty: 'Душный',
-        persona: 'Строгий, язвительный школьный учитель. Грозит двойкой, ЕГЭ, директором и вызовом родителей.',
-        pitch: 1.05, rate: 1.12,
-        fallbackLines: [
-          'Звонок для учителя, сядь на своё место и быстро достань свой дневник',
-          'За этот бездарный и слабый куплет ты двойку получишь за миг',
-          'Ты путаешь падеж, ударение и смысл — где твоя домашка, ответь?',
-          'На завтра родителей в школу зови, не дам тебе тихо сидеть',
-          'В твоей голове один только ветер, а скоро сдавать ЕГЭ',
-          'Я ставлю тебе жирный кол в журнал, ты в полном учебном пике',
-          'У доски ты молчишь, а в микрофон кричишь — типичный позорный прогул',
-          'Сдавай телефон на мой стол до конца, пока я директора не позвал в зал'
-        ]
-      },
-      {
-        id: 'gopnik', emoji: '🕶️', name: 'Кибер-Гопник', alias: 'Lil Семки', difficulty: 'Дерзкий',
-        persona: 'Неоновый киберпанк-гопник из 2077 года. Смесь русского уличного сленга с англицизмами.',
-        pitch: 0.95, rate: 1.24,
-        fallbackLines: [
-          'Эй, тормозни, есть чё по биту? На мне неоновый спортивный прикид',
-          'Мои кибер-семки хрустят в такт басам, а твой дешёвый флоу уже сбит',
-          'Я на районе в 2077-м держу этот весь андеграундный вайб',
-          'Ты чисто фейковый глитч в системе, лови от меня этот жёсткий драйв',
-          'Твои импланты куплены на распродаже, они тормозят каждый такт',
-          'Мой 808-й качает подъезд, и это железный уличный факт',
-          'Снимай свои линзы, ты не вывозишь, мой рэп — это чистый хардкор',
-          'Я забираю твой бит и твой кэш, закончен наш быстрый разговор'
-        ]
-      },
-      {
-        id: 'mage', emoji: '🧙‍♂️', name: 'Тёмный Маг', alias: 'MC Авада', difficulty: 'Магический',
-        persona: 'Пафосный тёмный волшебник из Хогвартса. Сыплет заклинаниями, зельями и насмехается над маглами.',
-        pitch: 0.82, rate: 1.05,
-        fallbackLines: [
-          'Взмахну своей палочкой прямо под бит — и твой микрофон превратится в змею',
-          'Ты жалкий магл на этом турнире, я в мантии здесь на вершине стою',
-          'Экспеллиармус выбьет твой ритм, Ступефай заморозит твой пыл',
-          'Я сварил это зелье из чистого льда, чтоб ты про победу забыл',
-          'Шляпа отправит тебя в коридор, пока я забираю весь кубок огня',
-          'Мои заклинания бьют прямо в цель, не спасёт тебя даже броня',
-          'Лети на метле обратно домой, в Хогвартсе нужен реальный талант',
-          'Один мой куплет — и ты в нокауте, я тёмной магии главный гарант'
-        ]
-      },
-      {
-        id: 'dragon', emoji: '🐉', name: 'Эндер-Дракон', alias: 'Босс Финала', difficulty: 'ХАРДКОР',
-        persona: 'Высокомерный финальный босс Эндер-Дракон. Читает эпично про кристаллы Энда, пустоту и крылья.',
-        pitch: 0.62, rate: 1.08,
-        fallbackLines: [
-          'Ты прыгнул в портал без нормальной брони и думал забрать мой финал?',
-          'Кристаллы на башнях питают мой флоу, я сотни таких тут сломал',
-          'Моё дыхание жжёт фиолетовым льдом, от рифм моих рушится край',
-          'Ты строишь столбы из булыжника вверх, но я тебя сброшу, прощай',
-          'Я босс этой карты, легенда Энда, а ты лишь случайный спидран',
-          'Одно моё слово — и ты в пустоте, провален твой жалкий капкан',
-          'Эндермены хлопают мне в темноте, пока ты теряешь свой лут',
-          'Я закрываю эту арену собой, мои панчи тебя разобьют'
-        ]
-      },
-      {
-        id: 'custom', emoji: '✨', name: 'Свой персонаж', alias: 'Кастом', difficulty: 'Любой',
-        persona: 'Кастомный персонаж', pitch: 1.0, rate: 1.08,
-        fallbackLines: [
-          'Я вышел на сцену из твоей фантазии, чтобы забрать этот бит',
-          'Каждая строчка бьёт точно в цель, и зал от восторга гудит',
-          'Ты сам меня создал, теперь отвечай — выдержишь этот напор?',
-          'Мой стиль уникален, мой флоу ледяной, я закрываю наш спор',
-          'Лови этот панч прямо в четвёртую долю, я чувствую каждый удар',
-          'Ты думал победа уже у тебя, но я разжигаю пожар',
-          'Мои рифмы ложатся ровно на сетку, я тут настоящий король',
-          'Забираю микрофон и этот раунд, на термометре полный ноль'
-        ]
-      }
-    ];
+<script>
+(() => {
+  'use strict';
 
-    const LOCAL_BANK = {
-      story_safe: [
-        { topic: 'Ночной Саратов и такси', groups: [['Саратов', 'пиратов', 'закатов', 'форматов'], ['таксист', 'артист', 'свист', 'чист'], ['светофор', 'коридор', 'разговор', 'мотор'], ['вокзал', 'сказал', 'финал', 'квартал'], ['фонарь', 'январь', 'букварь', 'царь'], ['асфальт', 'базальт', 'гештальт', 'альт']] },
-        { topic: 'Катка в компьютерном клубе', groups: [['монитор', 'хардкор', 'киберспорт', 'повтор'], ['клавиатура', 'культура', 'текстура', 'халтура'], ['тиммейт', 'апдейт', 'скейт', 'хейт'], ['хедшот', 'скриншот', 'анекдот', 'пилот'], ['сервак', 'дурак', 'кулак', 'маяк'], ['микрофон', 'чемпион', 'полигон', 'марафон']] },
-        { topic: 'Ограбление Пятёрочки', groups: [['кассир', 'эфир', 'кефир', 'зефир'], ['пакет', 'билет', 'секрет', 'привет'], ['охранник', 'избранник', 'пряник', 'чайник'], ['акция', 'реакция', 'фракция', 'станция'], ['тележка', 'усмешка', 'спешка', 'орешка'], ['чек', 'век', 'человек', 'снег']] }
-      ],
-      chaos_safe: [
-        ['МВД', 'ФСБ', 'ГИБДД', 'ПДД'], ['ЕГЭ', 'ОГЭ', 'в фольге', 'на ноге'], ['Тяньаньмэнь', 'пельмень', 'олень', 'тюлень'],
-        ['ЖКХ', 'чепуха', 'потроха', 'шелуха'], ['гидроэлектростанция', 'дистанция', 'квалификация', 'станция'], ['Антарктида', 'пирамида', 'обида', 'гибрида'],
-        ['коллайдер', 'инсайдер', 'слайдер', 'провайдер'], ['ипотека', 'дискотека', 'аптека', 'библиотека'], ['Саратов', 'депутатов', 'акробатов', 'автоматов'],
-        ['чебурек', 'дровосек', 'человек', 'кибервек'], ['вайб', 'драйв', 'лайв', 'кайф'], ['капибара', 'гитара', 'фара', 'Сахара']
-      ],
-      story_explicit: [
-        { topic: 'Жёсткий разнос в подъезде', groups: [['подъезд', 'переезд', 'протест', 'арест'], ['базар', 'кошмар', 'удар', 'угар'], ['понты', 'кенты', 'менты', 'болты'], ['шлак', 'бардак', 'чувак', 'косяк'], ['разнос', 'вопрос', 'донос', 'занос'], ['дерзкий', 'мерзкий', 'резкий', 'светский']] },
-        { topic: 'Андеграунд на районе', groups: [['андеграунд', 'раунд', 'саунд', 'нокаут'], ['пацаны', 'штаны', 'паханы', 'стены'], ['трэш', 'кэш', 'слэш', 'флэш'], ['хейтер', 'скейтер', 'кратер', 'детонатор'], ['позор', 'приговор', 'упор', 'топор'], ['жесть', 'месть', 'спесь', 'смесь']] }
-      ],
-      chaos_explicit: [
-        ['ФСБ', 'КГБ', 'МВД', 'беспредел-тв'], ['Тяньаньмэнь', 'хрень', 'дребедень', 'мигрень'], ['бардак', 'шлак', 'косяк', 'маньяк'],
-        ['дурдом', 'погром', 'облом', 'приём'], ['понты', 'менты', 'кенты', 'винты'], ['трэшак', 'башмак', 'чердак', 'тухляк'],
-        ['кринжатина', 'рогатина', 'вмятина', 'царапина'], ['ипотека', 'псих-аптека', 'дискотека', 'калека'], ['дичь', 'паралич', 'кирпич', 'бич']
-      ]
-    };
+  /* ==================== CONSTANTS & DATA ==================== */
+  const AI_CHARS = [
+    { id: 'golem', name: '🗿 Железный Голем', desc: 'Тяжёлый бас, охраняет деревню', persona: 'Железный голем из Minecraft, пафосный и тяжёлый охранник деревни' },
+    { id: 'teacher', name: '📚 Злой Учитель', desc: 'Ставит двойки и валит на экзамене', persona: 'Строгий школьный учитель, который заваливает двойками и угрожает родительским собранием' },
+    { id: 'gopnik', name: '🧢 Кибер-Гопник', desc: 'Дерзкий уличный стиль 2077', persona: 'Киберпанк-гопник с неонами, дерзкий уличный сленг и панчи про район' },
+    { id: 'mage', name: '🧙 Тёмный Маг', desc: 'Заклинания, Хогвартс и проклятия', persona: 'Могущественный тёмный волшебник, сыплет заклинаниями и насмешками над маглами' },
+    { id: 'dragon', name: '🐉 Эндер-Дракон', desc: 'Финальный босс, жёсткий флоу', persona: 'Эндер-Дракон, финальный босс Края, надменный и мощный рифмоплёт' },
+    { id: 'custom', name: '✨ Свой бот', desc: 'Придумай имя и характер сам', persona: 'Смешной и дерзкий рэп-соперник' }
+  ];
 
-    const state = {
-      screen: 'setup',
-      tvLandscape: false,
-      sfxMuted: false,
-      firstPlayer: 1,
-      config: {
-        gameMode: 'pvp',
-        p1Name: 'MC ЛЁД',
-        p2Name: 'MC МОРОЗ',
-        aiCharId: 'golem',
-        pveFirst: 'player',
-        aiTts: true,
-        bpm: 95,
-        barsPerTurn: 8,
-        scheme: 'AABB',
-        rounds: 1,
-        wordMode: 'story',
-        rating: 'safe',
-        tvMode: true,
-        rawMic: true,       // Default ON to prevent Android/Bluetooth/WebView zero-frame bug
-        micDeviceId: '',
-        aiJudge: true
-      },
-      score: { p1: 0, p2: 0 },
-      hof: { history: [], punches: [] },
-      sessionUsedWords: new Set(),
-      battle: {
-        source: 'local',
-        turns: [],
-        currentTurnIdx: 0,
-        phase: 'idle',
-        phaseStartTime: 0,
-        rafId: null,
-        lastTriggeredBeat: -1,
-        lastSpokenBar: -1,
-        recordingActive: false,
-        scoreRecordedForMatch: false
-      },
-      previewingBeat: false,
-      judgingTimer: null
-    };
+  // Rich local rhyme banks (grouped in 4-word sets matching AABB or AAAA)
+  const WORD_BANKS = {
+    story_safe: [
+      ['мороз', 'прогноз', 'паровоз', 'вопрос'],
+      ['экран', 'капитан', 'ураган', 'карман'],
+      ['микрофон', 'чемпион', 'стадион', 'бастион'],
+      ['дворец', 'боец', 'венец', 'молодец'],
+      ['квартал', 'финал', 'сигнал', 'портал'],
+      ['звезда', 'вода', 'поезда', 'города'],
+      ['секрет', 'билет', 'рассвет', 'привет'],
+      ['огонь', 'ладонь', 'броня', 'погоня'],
+      ['урок', 'звонок', 'рывок', 'поток'],
+      ['герой', 'покой', 'прибой', 'настрой'],
+      ['дракон', 'закон', 'балкон', 'разгон'],
+      ['медаль', 'февраль', 'педаль', 'хрусталь'],
+      ['турнир', 'кумир', 'эфир', 'сувенир'],
+      ['зима', 'дома', 'тьма', 'бальзам']
+    ],
+    story_hard: [
+      ['приговор', 'позор', 'перебор', 'хардкор'],
+      ['капкан', 'дурман', 'балаган', 'хулиган'],
+      ['разнос', 'вопрос', 'откос', 'донос'],
+      ['базар', 'кошмар', 'угар', 'удар'],
+      ['кринж', 'блин', 'клинч', 'грабеж'],
+      ['разгром', 'облом', 'фантом', 'дурдом'],
+      ['провал', 'скандал', 'оскал', 'вандал'],
+      ['наезд', 'протест', 'арест', 'подъезд'],
+      ['диагноз', 'заноза', 'угроза', 'доза'],
+      ['понт', 'фронт', 'ремонт', 'горизонт'],
+      ['треш', 'флеш', 'кэш', 'брешь'],
+      ['палач', 'трюкач', 'калач', 'рвач']
+    ],
+    chaos_safe: [
+      ['МВД', 'ФСБ', 'КПД', 'ДТП'],
+      ['Саратов', 'пиратов', 'автоматов', 'томатов'],
+      ['Тяньаньмэнь', 'пельмень', 'олень', 'сирень'],
+      ['чебурек', 'узбекистан', 'человек', 'оберег'],
+      ['синхрофазотрон', 'макарон', 'домофон', 'граммофон'],
+      ['картошка', 'гармошка', 'матрёшка', 'окно'],
+      ['гидроэлектростанция', 'дистанция', 'квитанция', 'Франция'],
+      ['табуретка', 'котлетка', 'ракетка', 'пипетка'],
+      ['пылесос', 'кокос', 'альбинос', 'вопрос'],
+      ['экскаватор', 'терминатор', 'инкубатор', 'экватор'],
+      ['шаурма', 'хурма', 'кострома', 'кутерьма'],
+      ['калькулятор', 'вентилятор', 'гладиатор', 'симулятор'],
+      ['микроволновка', 'морковка', 'тусовка', 'пуговка'],
+      ['дирижабль', 'ансамбль', 'спектакль', 'бинокль']
+    ],
+    chaos_hard: [
+      ['ФСБ', 'КГБ', 'ДТП', 'МВД'],
+      ['опарыш', 'барыш', 'выигрыш', 'розыгрыш'],
+      ['гепатит', 'гастрит', 'бронхит', 'монолит'],
+      ['военкомат', 'компромат', 'банкомат', 'дипломат'],
+      ['Тяньаньмэнь', 'хрень', 'пельмень', 'мигрень'],
+      ['самогон', 'полигон', 'одеколон', 'лохотрон'],
+      ['катафалк', 'томагавк', 'беспорядок', 'бардак'],
+      ['криминал', 'трибунал', 'маргинал', 'оригинал'],
+      ['шантажист', 'аферист', 'моторист', 'скандалист'],
+      ['гильотина', 'вакцина', 'рутина', 'трясина'],
+      ['психбольница', 'темница', 'граница', 'столица'],
+      ['депутат', 'адвокат', 'дубликат', 'субстрат']
+    ]
+  };
 
-    const $ = id => document.getElementById(id);
+  /* ==================== STATE ==================== */
+  const state = {
+    gameMode: 'pvp',
+    p1Name: 'MC ЛЁД',
+    p2Name: 'MC МОРОЗ',
+    aiCharId: 'golem',
+    aiVoice: true,
+    bpm: 95,
+    barsPerTurn: 4,
+    rounds: 1,
+    scheme: 'AABB',
+    wordMode: 'story',
+    censorMode: 'safe',
+    useJudge: true,
+    tvAudioMode: true,
+    rawAudio: true,
+    micDeviceId: '',
+    beatVolume: 0.75,
+    firstPlayer: 1,
+    tvLayout: false,
+    usedWords: new Set(),
 
-    function getGeminiApiKey() { return localStorage.getItem(STORAGE_KEYS.API_KEY) || ''; }
-    function getGeminiUrl() { return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${getGeminiApiKey()}`; }
+    // Battle runtime
+    running: false,
+    abortRequested: false,
+    turnsPlan: [], // [{ player: 1|2, isAi: bool, words: [], aiLines: [] }]
+    recordings: { 1: null, 2: null }, // { blob, url, rms, peak, speechSec, durationSec }
+    sessionWins: { p1: 0, p2: 0 },
+    hof: []
+  };
 
-    function getActiveAiChar() {
-      const base = AI_CHARACTERS.find(c => c.id === state.config.aiCharId) || AI_CHARACTERS[0];
-      if (base.id !== 'custom') return base;
-      return {
-        ...base,
-        emoji: $('custom-emoji').value.trim() || '✨',
-        name: $('custom-name').value.trim() || 'Кастом-Бот',
-        persona: $('custom-style').value.trim() || 'Дерзкий фристайлер'
-      };
+  /* ==================== STORAGE ==================== */
+  function loadStorage() {
+    try {
+      const savedHof = JSON.parse(localStorage.getItem('cra_hof_v5') || '[]');
+      if (Array.isArray(savedHof)) state.hof = savedHof;
+      const savedScore = JSON.parse(localStorage.getItem('cra_score_v5') || 'null');
+      if (savedScore && typeof savedScore.p1 === 'number') state.sessionWins = savedScore;
+    } catch (_) {}
+  }
+  function saveStorage() {
+    try {
+      localStorage.setItem('cra_hof_v5', JSON.stringify(state.hof.slice(0, 30)));
+      localStorage.setItem('cra_score_v5', JSON.stringify(state.sessionWins));
+    } catch (_) {}
+  }
+  function getApiKey() {
+    return (localStorage.getItem('cra_gemini_api_key') || '').trim();
+  }
+  function updateApiDot() {
+    const dot = document.getElementById('apiDot');
+    if (getApiKey()) dot.classList.add('ok');
+    else dot.classList.remove('ok');
+  }
+
+  /* ==================== PROCEDURAL BEAT ENGINE ==================== */
+  class BeatEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.running = false;
+      this.timer = null;
+      this.step = 0;
+      this.nextNoteTime = 0;
+      this.bpm = 95;
+      this.ducked = false;
+      this.baseVol = 0.75;
     }
-
-    function getOpponentDisplayName() {
-      if (state.config.gameMode === 'pve') {
-        const ch = getActiveAiChar();
-        return `${ch.emoji} ${ch.name}`;
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.baseVol;
+        this.master.connect(this.ctx.destination);
       }
-      return state.config.p2Name;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
     }
-
-    function loadPersistedData() {
-      try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCORE) || 'null');
-        if (s && typeof s.p1 === 'number' && typeof s.p2 === 'number') state.score = s;
-      } catch (e) {}
-      try {
-        const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.HOF) || 'null');
-        if (h && Array.isArray(h.history) && Array.isArray(h.punches)) state.hof = h;
-      } catch (e) {}
-    }
-    function saveScore() { localStorage.setItem(STORAGE_KEYS.SCORE, JSON.stringify(state.score)); syncScoreboardUI(); }
-    function saveHOF() { localStorage.setItem(STORAGE_KEYS.HOF, JSON.stringify(state.hof)); syncHOFBadge(); }
-
-    /* ============================================================
-       2. DEDICATED ISOLATED MIC ENGINE (PCM -> 16kHz MONO WAV)
-    ============================================================ */
-    class MicEngine {
-      constructor() {
-        this.micAudioCtx = null;
-        this.stream = null;
-        this.track = null;
-        this.sourceNode = null;
-        this.processorNode = null;
-        this.zeroGainNode = null;
-        this.isLive = false;
-        this.isMonitoring = false;
-
-        // Live diagnostics
-        this.liveRms = 0;
-        this.livePeak = 0;
-        this.diagPeakRms = 0;
-        this.receivedNonZeroFrames = 0;
-        this.lastVoiceTimestamp = 0;
-        this.zeroCheckTimer = null;
-
-        // Recording slots: 'p1', 'p2', 'test3', or null
-        this.activeSlot = null;
-        this.slots = {
-          p1: this.createEmptySlot(),
-          p2: this.createEmptySlot(),
-          test3: this.createEmptySlot()
-        };
-      }
-
-      createEmptySlot() {
-        return {
-          chunks: [],
-          sampleRate: 48000,
-          totalSamples: 0,
-          peakRms: 0,
-          rmsSum: 0,
-          rmsFrames: 0,
-          activeVoiceSec: 0,
-          wavBlob: null,
-          wavUrl: null,
-          stats: null
-        };
-      }
-
-      resetSlot(name) {
-        if (this.slots[name]?.wavUrl) URL.revokeObjectURL(this.slots[name].wavUrl);
-        this.slots[name] = this.createEmptySlot();
-      }
-
-      async ensureReady() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Браузер не поддерживает getUserMedia');
-        }
-        // Always create/resume micAudioCtx synchronously inside user gesture
-        if (!this.micAudioCtx || this.micAudioCtx.state === 'closed') {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.micAudioCtx = new AudioCtx(); // Native sampleRate — no forced mismatch!
-        }
-        if (this.micAudioCtx.state === 'suspended') {
-          await this.micAudioCtx.resume();
-        }
-
-        if (this.isLive && this.track && this.track.readyState === 'live') {
-          return true;
-        }
-
-        await this.acquireStream();
-        return true;
-      }
-
-      async acquireStream() {
-        this.teardownStreamOnly();
-
-        const audioConstraints = state.config.rawMic
-          ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-          : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-
-        if (state.config.micDeviceId) {
-          audioConstraints.deviceId = { exact: state.config.micDeviceId };
-        }
-
-        let stream = null;
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
-        } catch (err) {
-          // Fallback to unconstrained audio if exact device or flags fail
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        }
-
-        this.stream = stream;
-        this.track = stream.getAudioTracks()[0] || null;
-
-        if (!this.micAudioCtx || this.micAudioCtx.state === 'closed') {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.micAudioCtx = new AudioCtx();
-        }
-        if (this.micAudioCtx.state === 'suspended') {
-          await this.micAudioCtx.resume();
-        }
-
-        this.sourceNode = this.micAudioCtx.createMediaStreamSource(stream);
-        this.processorNode = this.micAudioCtx.createScriptProcessor(4096, 1, 1);
-
-        // Zero-gain node (0.0001) ensures Chrome/Android WebView ALWAYS pulls frames without feedback
-        this.zeroGainNode = this.micAudioCtx.createGain();
-        this.zeroGainNode.gain.value = 0.0001;
-
-        this.diagPeakRms = 0;
-        this.receivedNonZeroFrames = 0;
-        this.liveRms = 0;
-        this.livePeak = 0;
-
-        this.processorNode.onaudioprocess = (e) => {
-          const input = e.inputBuffer.getChannelData(0);
-          let sumSq = 0;
-          let peak = 0;
-          let nonZero = false;
-
-          for (let i = 0; i < input.length; i++) {
-            const v = input[i];
-            const av = Math.abs(v);
-            if (av > 0.00001) nonZero = true;
-            if (av > peak) peak = av;
-            sumSq += v * v;
-          }
-
-          const rms = Math.sqrt(sumSq / input.length);
-          this.liveRms = rms;
-          this.livePeak = peak;
-          if (rms > this.diagPeakRms) this.diagPeakRms = rms;
-          if (nonZero) this.receivedNonZeroFrames++;
-          if (rms > 0.012) this.lastVoiceTimestamp = performance.now();
-
-          if (this.activeSlot && this.slots[this.activeSlot]) {
-            const slot = this.slots[this.activeSlot];
-            slot.sampleRate = this.micAudioCtx.sampleRate;
-            const copy = new Float32Array(input.length);
-            copy.set(input);
-            slot.chunks.push(copy);
-            slot.totalSamples += input.length;
-            if (rms > slot.peakRms) slot.peakRms = rms;
-            slot.rmsSum += rms;
-            slot.rmsFrames++;
-            if (rms > 0.012) {
-              slot.activeVoiceSec += input.length / slot.sampleRate;
-            }
-          }
-        };
-
-        this.sourceNode.connect(this.processorNode);
-        this.processorNode.connect(this.zeroGainNode);
-        this.zeroGainNode.connect(this.micAudioCtx.destination);
-        this.isLive = true;
-
-        await this.refreshDeviceList();
-      }
-
-      async refreshDeviceList() {
-        try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const inputs = devices.filter(d => d.kind === 'audioinput');
-          const sel = $('select-mic-device');
-          const currentVal = state.config.micDeviceId;
-          sel.innerHTML = '<option value="">По умолчанию (система)</option>' +
-            inputs.map((d, i) => `<option value="${escapeHtml(d.deviceId)}">${escapeHtml(d.label || `Микрофон #${i + 1}`)}</option>`).join('');
-          if (currentVal && inputs.some(d => d.deviceId === currentVal)) {
-            sel.value = currentVal;
-          }
-        } catch (e) {}
-      }
-
-      setRecordingSlot(slotName) {
-        this.activeSlot = slotName;
-        if (slotName) {
-          this.lastVoiceTimestamp = performance.now();
-        }
-      }
-
-      finalizeSlotToWav(slotName) {
-        const slot = this.slots[slotName];
-        if (!slot) return null;
-
-        const durationSec = slot.totalSamples > 0 ? (slot.totalSamples / slot.sampleRate) : 0;
-        const avgRms = slot.rmsFrames > 0 ? (slot.rmsSum / slot.rmsFrames) : 0;
-        const hasAudio = (slot.peakRms >= 0.008 && slot.activeVoiceSec >= 0.35);
-
-        slot.stats = {
-          durationSec: Number(durationSec.toFixed(2)),
-          peakRms: Number(slot.peakRms.toFixed(4)),
-          avgRms: Number(avgRms.toFixed(4)),
-          activeVoiceSec: Number(slot.activeVoiceSec.toFixed(2)),
-          hasAudio
-        };
-
-        if (slot.totalSamples === 0) {
-          slot.wavBlob = null;
-          slot.wavUrl = null;
-          return slot;
-        }
-
-        // Merge Float32 chunks
-        const merged = new Float32Array(slot.totalSamples);
-        let offset = 0;
-        for (const chunk of slot.chunks) {
-          merged.set(chunk, offset);
-          offset += chunk.length;
-        }
-
-        // Downsample to 16kHz mono for small, fast Gemini WAV upload (~32KB/sec)
-        const targetRate = 16000;
-        const downsampled = this.downsampleFloat32(merged, slot.sampleRate, targetRate);
-        const wavBlob = this.encodeWav16BitMono(downsampled, targetRate);
-
-        if (slot.wavUrl) URL.revokeObjectURL(slot.wavUrl);
-        slot.wavBlob = wavBlob;
-        slot.wavUrl = URL.createObjectURL(wavBlob);
-        return slot;
-      }
-
-      downsampleFloat32(buffer, inRate, outRate) {
-        if (outRate >= inRate) return buffer;
-        const ratio = inRate / outRate;
-        const newLen = Math.round(buffer.length / ratio);
-        const result = new Float32Array(newLen);
-        let offsetResult = 0;
-        let offsetBuffer = 0;
-        while (offsetResult < result.length) {
-          const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
-          let accum = 0, count = 0;
-          for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
-            accum += buffer[i];
-            count++;
-          }
-          result[offsetResult] = count > 0 ? accum / count : 0;
-          offsetResult++;
-          offsetBuffer = nextOffsetBuffer;
-        }
-        return result;
-      }
-
-      encodeWav16BitMono(samples, sampleRate) {
-        const buffer = new ArrayBuffer(44 + samples.length * 2);
-        const view = new DataView(buffer);
-        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + samples.length * 2, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);           // Subchunk1Size (PCM)
-        view.setUint16(20, 1, true);            // AudioFormat (1 = PCM)
-        view.setUint16(22, 1, true);            // NumChannels (1 = Mono)
-        view.setUint32(24, sampleRate, true);   // SampleRate
-        view.setUint32(28, sampleRate * 2, true); // ByteRate
-        view.setUint16(32, 2, true);            // BlockAlign
-        view.setUint16(34, 16, true);           // BitsPerSample
-        writeStr(36, 'data');
-        view.setUint32(40, samples.length * 2, true);
-
-        let idx = 44;
-        for (let i = 0; i < samples.length; i++) {
-          const s = Math.max(-1, Math.min(1, samples[i]));
-          view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-          idx += 2;
-        }
-        return new Blob([buffer], { type: 'audio/wav' });
-      }
-
-      teardownStreamOnly() {
-        this.activeSlot = null;
-        this.isLive = false;
-        if (this.processorNode) { try { this.processorNode.disconnect(); } catch (e) {} this.processorNode = null; }
-        if (this.sourceNode) { try { this.sourceNode.disconnect(); } catch (e) {} this.sourceNode = null; }
-        if (this.zeroGainNode) { try { this.zeroGainNode.disconnect(); } catch (e) {} this.zeroGainNode = null; }
-        if (this.stream) {
-          this.stream.getTracks().forEach(t => t.stop());
-          this.stream = null;
-        }
-        this.track = null;
-      }
-
-      stopAll() {
-        this.isMonitoring = false;
-        clearTimeout(this.zeroCheckTimer);
-        this.teardownStreamOnly();
+    setVolume(v) {
+      this.baseVol = v;
+      if (this.master && this.ctx) {
+        const target = this.ducked ? v * 0.65 : v;
+        this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
       }
     }
-
-    const micEngine = new MicEngine();
-
-    /* ============================================================
-       3. DEDICATED BEAT & SFX SYNTHESIZER (ISOLATED beatAudioCtx)
-    ============================================================ */
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.beatGain = null;
-        this.sfxGain = null;
-        this.noiseBuffer = null;
-        this.isRunning = false;
-        this.bpm = 95;
-        this.volume = 0.8;
-        this.duckFactor = 1.0;
-        this.beatMuted = false;
-        this.nextStepTime = 0;
-        this.currentStep = 0;
-        this.timerId = null;
-        this.energy = 0;
+    setDuck(on) {
+      this.ducked = on;
+      this.setVolume(this.baseVol);
+    }
+    start(bpm) {
+      this.ensureCtx();
+      this.stop();
+      this.bpm = bpm;
+      this.step = 0;
+      this.running = true;
+      this.nextNoteTime = this.ctx.currentTime + 0.06;
+      this.timer = setInterval(() => this.scheduler(), 25);
+      return this.nextNoteTime;
+    }
+    stop() {
+      this.running = false;
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    }
+    scheduler() {
+      if (!this.running || !this.ctx) return;
+      const stepDur = 60 / this.bpm / 4; // 16th note
+      while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+        this.scheduleStep(this.step % 16, this.nextNoteTime);
+        this.nextNoteTime += stepDur;
+        this.step++;
       }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
-          this.beatGain = this.ctx.createGain();
-          this.beatGain.gain.value = this.getBeatGain();
-          this.beatGain.connect(this.ctx.destination);
-          this.sfxGain = this.ctx.createGain();
-          this.sfxGain.gain.value = state.sfxMuted ? 0 : 0.85;
-          this.sfxGain.connect(this.ctx.destination);
-          this.createNoiseBuffer();
+    }
+    scheduleStep(s, t) {
+      const bpm = this.bpm;
+      if (bpm <= 85) {
+        // Lo-Fi Chill
+        if (s === 0 || s === 10) this.kick(t, 120, 42, 0.25, 0.85);
+        if (s === 4 || s === 12) this.snare(t, 0.14, 0.45, 900);
+        if (s % 2 === 0) this.hat(t, 0.04, s % 4 === 2 ? 0.18 : 0.1);
+        if (s === 0 || s === 8) this.chord(t, s === 0 ? [220, 261.6, 329.6] : [196, 246.9, 293.6], 0.55, 0.11);
+      } else if (bpm <= 105) {
+        // Classic Boom-Bap
+        if (s === 0 || s === 7 || s === 10) this.kick(t, 150, 46, 0.22, 0.95);
+        if (s === 4 || s === 12) this.snare(t, 0.16, 0.65, 1300);
+        if (s % 2 === 0) this.hat(t, 0.035, 0.16);
+        if (s === 0 || s === 10) this.bass(t, s === 0 ? 55 : 65.4, 0.28, 0.35);
+      } else if (bpm <= 130) {
+        // Grime
+        if (s === 0 || s === 6 || s === 10) this.kick(t, 160, 40, 0.18, 0.95);
+        if (s === 4 || s === 12) this.snare(t, 0.12, 0.6, 1800);
+        if (s % 2 === 0 || s === 15) this.hat(t, 0.025, 0.17);
+        if (s === 0 || s === 3 || s === 8 || s === 14) this.bass(t, [49, 55, 49, 65.4][Math.floor(s/4)], 0.16, 0.38, 'sawtooth');
+      } else {
+        // Trap / Drill 140
+        if (s === 0 || s === 6 || s === 11) this.kick(t, 140, 36, 0.32, 1.0);
+        if (s === 8) this.snare(t, 0.15, 0.7, 1600);
+        if (s === 0 || s === 2 || s === 3 || s === 4 || s === 6 || s === 8 || s === 10 || s === 12 || s === 14 || s === 15) {
+          this.hat(t, 0.02, 0.15);
         }
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (s === 0 || s === 11) this.bass(t, s === 0 ? 43.65 : 49, 0.38, 0.42, 'sine');
       }
-
-      createNoiseBuffer() {
-        const size = this.ctx.sampleRate * 1.5;
-        const buf = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
-        this.noiseBuffer = buf;
-      }
-
-      getBeatGain() { return this.beatMuted ? 0 : this.volume * this.duckFactor; }
-
-      setDucking(isDucked) {
-        this.duckFactor = isDucked ? 0.55 : 1.0; // Auto-duck to 55% in TV speaker mode
-        if (this.beatGain && this.ctx) {
-          this.beatGain.gain.setTargetAtTime(this.getBeatGain(), this.ctx.currentTime, 0.05);
-        }
-      }
-
-      setVolume(val) {
-        this.volume = val;
-        if (this.beatGain && this.ctx) this.beatGain.gain.setTargetAtTime(this.getBeatGain(), this.ctx.currentTime, 0.02);
-      }
-
-      toggleBeatMute() {
-        this.beatMuted = !this.beatMuted;
-        if (this.beatGain && this.ctx) this.beatGain.gain.setTargetAtTime(this.getBeatGain(), this.ctx.currentTime, 0.02);
-        return this.beatMuted;
-      }
-
-      setSfxMuted(muted) {
-        if (this.sfxGain && this.ctx) this.sfxGain.gain.setTargetAtTime(muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
-      }
-
-      start(bpm) {
-        this.init();
-        this.stop();
-        this.bpm = bpm;
-        this.isRunning = true;
-        this.currentStep = 0;
-        this.nextStepTime = this.ctx.currentTime + 0.06;
-        this.timerId = setInterval(() => this.scheduler(), 25);
-        return this.nextStepTime;
-      }
-
-      stop() {
-        this.isRunning = false;
-        this.setDucking(false);
-        if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
-      }
-
-      pause() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
-      resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
-
-      scheduler() {
-        if (!this.isRunning || !this.ctx || this.ctx.state !== 'running') return;
-        const stepDur = (60.0 / this.bpm) / 4.0;
-        while (this.nextStepTime < this.ctx.currentTime + 0.12) {
-          this.scheduleStep(this.currentStep, this.nextStepTime, stepDur);
-          this.nextStepTime += stepDur;
-          this.currentStep = (this.currentStep + 1) % 16;
-        }
-      }
-
-      scheduleStep(step, time, stepDur) {
-        const style = BPM_META[this.bpm]?.style || 'boombap';
-        if (style === 'lofi') {
-          const t = time + (step % 2 === 1 ? stepDur * 0.16 : 0);
-          if ([0, 7, 10].includes(step)) this.playKick(t, 125, 0.42, 0.85);
-          if ([4, 12].includes(step)) this.playSnare(t, 0.18, 0.45, 900);
-          if (step % 2 === 0) this.playHat(t, 0.04, 0.14);
-          if (step === 0) this.playRhodesChord(t, [220, 261.63, 329.63, 392.0], stepDur * 8, 0.12);
-          if (step === 8) this.playRhodesChord(t, [196, 246.94, 293.66, 349.23], stepDur * 8, 0.11);
-          if ([0, 8].includes(step)) this.playBass(t, step === 0 ? 55 : 49, stepDur * 6, 'sine', 0.35);
-        } else if (style === 'boombap') {
-          if ([0, 2, 10].includes(step)) this.playKick(time, 155, 0.32, 0.98);
-          if ([4, 12].includes(step)) this.playSnare(time, 0.2, 0.65, 1600);
-          if (step % 2 === 0) this.playHat(time, 0.035, 0.2);
-          if (step === 15) this.playHat(time, 0.09, 0.16);
-          const bassNotes = { 0: 55, 3: 55, 6: 65.4, 10: 49, 14: 61.7 };
-          if (bassNotes[step]) this.playBass(time, bassNotes[step], stepDur * 2.5, 'triangle', 0.42);
-          if (step === 0 || step === 10) this.playStab(time, step === 0 ? 220 : 261.63, 0.14);
-        } else if (style === 'grime') {
-          if ([0, 3, 6, 10, 14].includes(step)) this.playKick(time, 165, 0.25, 0.95);
-          if ([4, 12].includes(step)) this.playClap(time, 0.6);
-          if (step % 2 === 0 || step === 15) this.playHat(time, 0.03, 0.22);
-          const grimeBass = { 0: 65.4, 3: 65.4, 6: 77.78, 8: 65.4, 10: 58.27, 14: 73.42 };
-          if (grimeBass[step]) this.playBass(time, grimeBass[step], stepDur * 1.8, 'square', 0.2);
-        } else {
-          if ([0, 7, 10].includes(step)) this.playKick(time, 150, 0.28, 0.95);
-          if (step === 8) this.playSnare(time, 0.18, 0.72, 2200);
-          if (step % 2 === 0 || [3, 11, 13, 15].includes(step)) this.playHat(time, 0.025, step % 2 === 0 ? 0.22 : 0.12);
-          if (step === 0) this.play808(time, 55, 41.2, stepDur * 6);
-          if (step === 10) this.play808(time, 49, 43.65, stepDur * 5);
-          const bellNotes = { 0: 659.25, 4: 783.99, 8: 622.25, 12: 587.33 };
-          if (bellNotes[step]) this.playBell(time, bellNotes[step], 0.11);
-        }
-      }
-
-      playKick(time, startFreq, dur, vol) {
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.frequency.setValueAtTime(startFreq, time); osc.frequency.exponentialRampToValueAtTime(36, time + 0.09);
-        g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        osc.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + dur);
-        this.energy = Math.min(1, this.energy + 0.65);
-      }
-      playSnare(time, dur, vol, hpFreq) {
-        const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
-        const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hpFreq;
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        n.connect(f); f.connect(g); g.connect(this.beatGain); n.start(time); n.stop(time + dur);
-      }
-      playClap(time, vol) {
-        for (let i = 0; i < 3; i++) {
-          const off = i * 0.012;
-          const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
-          const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400;
-          const g = this.ctx.createGain(); g.gain.setValueAtTime(vol * 0.6, time + off); g.gain.exponentialRampToValueAtTime(0.001, time + off + 0.14);
-          n.connect(f); f.connect(g); g.connect(this.beatGain); n.start(time + off); n.stop(time + off + 0.15);
-        }
-      }
-      playHat(time, dur, vol) {
-        const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
-        const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7500;
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        n.connect(f); f.connect(g); g.connect(this.beatGain); n.start(time); n.stop(time + dur);
-      }
-      playBass(time, freq, dur, type, vol) {
-        const osc = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(freq, time);
-        f.type = 'lowpass'; f.frequency.value = type === 'square' ? 380 : 280;
-        g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        osc.connect(f); f.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + dur);
-      }
-      play808(time, startFreq, endFreq, dur) {
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(startFreq * 1.4, time);
-        osc.frequency.exponentialRampToValueAtTime(startFreq, time + 0.05); osc.frequency.exponentialRampToValueAtTime(endFreq, time + dur);
-        g.gain.setValueAtTime(0.55, time); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        osc.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + dur);
-      }
-      playRhodesChord(time, freqs, dur, vol) {
-        freqs.forEach(fr => {
-          const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(fr, time);
-          g.gain.setValueAtTime(0.001, time); g.gain.linearRampToValueAtTime(vol / freqs.length, time + 0.04); g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-          osc.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + dur);
-        });
-      }
-      playStab(time, freq, vol) {
-        const osc = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, time);
-        f.type = 'lowpass'; f.frequency.setValueAtTime(1400, time); f.frequency.exponentialRampToValueAtTime(300, time + 0.16);
-        g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-        osc.connect(f); f.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + 0.2);
-      }
-      playBell(time, freq, vol) {
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, time);
-        g.gain.setValueAtTime(vol, time); g.gain.exponentialRampToValueAtTime(0.001, time + 0.35);
-        osc.connect(g); g.connect(this.beatGain); osc.start(time); osc.stop(time + 0.36);
-      }
-
-      getSfxScale() { return state.sfxMuted ? 0 : (state.battle.recordingActive ? 0.28 : 1.0); }
-
-      playCountdownHit(stepIdx) {
-        this.init(); const scale = this.getSfxScale(); if (!scale) return;
-        const now = this.ctx.currentTime;
-        const freqs = [440, 523.25, 659.25, 880];
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = stepIdx === 3 ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(freqs[stepIdx] || 520, now);
-        g.gain.setValueAtTime(0.32 * scale, now); g.gain.exponentialRampToValueAtTime(0.001, now + (stepIdx === 3 ? 0.35 : 0.16));
-        osc.connect(g); g.connect(this.sfxGain); osc.start(now); osc.stop(now + 0.36);
-        if (stepIdx === 3) this.playDrop(0.7);
-      }
-
-      playVinylScratch() {
-        this.init(); const scale = this.getSfxScale(); if (!scale) return;
-        const now = this.ctx.currentTime;
-        const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
-        const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 5;
-        f.frequency.setValueAtTime(700, now); f.frequency.exponentialRampToValueAtTime(2800, now + 0.12);
-        f.frequency.exponentialRampToValueAtTime(450, now + 0.28); f.frequency.exponentialRampToValueAtTime(1900, now + 0.42);
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.45 * scale, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        n.connect(f); f.connect(g); g.connect(this.sfxGain); n.start(now); n.stop(now + 0.46);
-      }
-
-      playAirhorn() {
-        this.init(); const scale = this.getSfxScale(); if (!scale) return;
-        const now = this.ctx.currentTime;
-        [{ t: 0, d: 0.14 }, { t: 0.17, d: 0.14 }, { t: 0.34, d: 0.52 }].forEach(p => {
-          [392, 493.88, 587.33].forEach(freq => {
-            const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now + p.t); osc.frequency.linearRampToValueAtTime(freq * 1.03, now + p.t + p.d);
-            g.gain.setValueAtTime(0.14 * scale, now + p.t); g.gain.exponentialRampToValueAtTime(0.001, now + p.t + p.d);
-            osc.connect(g); g.connect(this.sfxGain); osc.start(now + p.t); osc.stop(now + p.t + p.d + 0.02);
+    }
+    kick(t, f0, f1, dur, vol) {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    snare(t, dur, vol, hpFreq) {
+      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'highpass'; flt.frequency.value = hpFreq;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(flt); flt.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + dur + 0.02);
+    }
+    hat(t, dur, vol) {
+      this.snare(t, dur, vol, 6500);
+    }
+    bass(t, freq, dur, vol, type = 'triangle') {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    chord(t, freqs, dur, vol) {
+      freqs.forEach(f => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(this.master);
+        o.start(t); o.stop(t + dur + 0.02);
+      });
+    }
+    playCountdownBeep(final = false) {
+      this.ensureCtx();
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = final ? 'sawtooth' : 'sine';
+      o.frequency.setValueAtTime(final ? 880 : 520, t);
+      if (final) o.frequency.exponentialRampToValueAtTime(220, t + 0.35);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + (final ? 0.38 : 0.16));
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.4);
+      if (final) this.kick(t, 160, 35, 0.4, 0.9);
+    }
+    playSfx(type) {
+      this.ensureCtx();
+      const t = this.ctx.currentTime;
+      if (type === 'siren') {
+        [0, 0.14, 0.28].forEach((off, i) => {
+          const dur = i === 2 ? 0.55 : 0.11;
+          [440, 554, 659].forEach(f => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(f, t + off);
+            o.frequency.linearRampToValueAtTime(f * 0.92, t + off + dur);
+            g.gain.setValueAtTime(0.12, t + off);
+            g.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
+            o.connect(g); g.connect(this.master);
+            o.start(t + off); o.stop(t + off + dur + 0.02);
           });
         });
-        triggerScreenShake();
-      }
-
-      playCrowdOoh() {
-        this.init(); const scale = this.getSfxScale(); if (!scale) return;
-        const now = this.ctx.currentTime;
-        const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
-        const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.8;
-        f.frequency.setValueAtTime(550, now); f.frequency.exponentialRampToValueAtTime(980, now + 0.35); f.frequency.exponentialRampToValueAtTime(420, now + 1.15);
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.01, now); g.gain.linearRampToValueAtTime(0.55 * scale, now + 0.2); g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-        n.connect(f); f.connect(g); g.connect(this.sfxGain); n.start(now); n.stop(now + 1.22);
-      }
-
-      playFreeze() {
-        this.init(); const scale = this.getSfxScale(); if (!scale) return;
-        const now = this.ctx.currentTime;
-        [1760, 2349, 3136, 3951].forEach((fr, idx) => {
-          const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(fr, now + idx * 0.04);
-          g.gain.setValueAtTime(0.14 * scale, now + idx * 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.45);
-          osc.connect(g); g.connect(this.sfxGain); osc.start(now + idx * 0.04); osc.stop(now + idx * 0.04 + 0.46);
+      } else if (type === 'crowd') {
+        // Synthesized "OOOOOH!" crowd swell
+        const dur = 1.1;
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.setValueAtTime(520, t);
+        bp.frequency.linearRampToValueAtTime(920, t + 0.45);
+        bp.frequency.linearRampToValueAtTime(480, t + dur);
+        bp.Q.value = 3.2;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.01, t);
+        g.gain.linearRampToValueAtTime(0.55, t + 0.25);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(bp); bp.connect(g); g.connect(this.master);
+        src.start(t); src.stop(t + dur + 0.05);
+      } else if (type === 'freeze') {
+        [1568, 1975, 2349, 3136].forEach((f, idx) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, t + idx * 0.06);
+          g.gain.setValueAtTime(0.18, t + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.06 + 0.45);
+          o.connect(g); g.connect(this.master);
+          o.start(t + idx * 0.06); o.stop(t + idx * 0.06 + 0.48);
         });
-        launchParticles('frost', 55);
+      } else if (type === 'drop') {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(140, t);
+        o.frequency.exponentialRampToValueAtTime(28, t + 0.85);
+        g.gain.setValueAtTime(0.95, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+        o.connect(g); g.connect(this.master);
+        o.start(t); o.stop(t + 0.92);
+      } else if (type === 'scratch') {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(320, t);
+        o.frequency.exponentialRampToValueAtTime(980, t + 0.09);
+        o.frequency.exponentialRampToValueAtTime(190, t + 0.22);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); g.connect(this.master);
+        o.start(t); o.stop(t + 0.26);
       }
+    }
+  }
+  const beatEngine = new BeatEngine();
 
-      playDrop(mult = 1.0) {
-        this.init(); const scale = this.getSfxScale() * mult; if (!scale) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
-        g.gain.setValueAtTime(0.75 * scale, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-        osc.connect(g); g.connect(this.sfxGain); osc.start(now); osc.stop(now + 0.66);
-        triggerScreenShake();
+  /* ==================== SEPARATE WAV RECORDER (16 kHz MONO) ==================== */
+  class WavRecorder {
+    constructor() {
+      this.ctx = null;
+      this.stream = null;
+      this.source = null;
+      this.analyser = null;
+      this.processor = null;
+      this.muteGain = null;
+      this.recording = false;
+      this.chunks = [];
+      this.sampleRate = 48000;
+      this.currentRms = 0;
+      this.currentPeak = 0;
+      this.maxPeak = 0;
+      this.sumSq = 0;
+      this.totalSamples = 0;
+      this.speechSamples = 0;
+      this.waveData = new Uint8Array(128);
+    }
+
+    async open(deviceId, rawMode, tvAudioMode) {
+      this.close();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Браузер заблокировал микрофон (нужен HTTPS и обычный Chrome/Safari).');
       }
-    }
-
-    const soundEngine = new SoundEngine();
-
-    function triggerScreenShake() {
-      const b = $('app-body'); b.classList.remove('shake-anim'); void b.offsetWidth; b.classList.add('shake-anim');
-    }
-    function playDjSfx(name) {
-      if (name === 'airhorn') soundEngine.playAirhorn();
-      else if (name === 'crowd') soundEngine.playCrowdOoh();
-      else if (name === 'freeze') soundEngine.playFreeze();
-      else if (name === 'drop') soundEngine.playDrop();
-    }
-    function speakAiLine(text, charObj) {
-      if (!state.config.aiTts || !('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = 'ru-RU'; utt.pitch = charObj.pitch || 1.0;
-        utt.rate = Math.min(1.4, (charObj.rate || 1.05) * (state.config.bpm >= 128 ? 1.12 : 1.0));
-        window.speechSynthesis.speak(utt);
-      } catch (e) {}
-    }
-    function stopSpeech() { if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
-
-    /* ============================================================
-       4. PARTICLES CANVAS
-    ============================================================ */
-    let fxAnimId = null;
-    function launchParticles(mode = 'frost', count = 90) {
-      const canvas = $('fx-canvas'); canvas.classList.remove('hidden');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const palettes = {
-        frost: ['#00f0ff', '#bae6fd', '#ffffff', '#38bdf8'],
-        ember: ['#ff6b00', '#ff1768', '#fbbf24', '#ffffff'],
-        confetti: ['#00f0ff', '#ff1768', '#a855f7', '#fbbf24', '#ffffff']
+      const audioConstraints = {
+        echoCancellation: rawMode ? false : !!tvAudioMode,
+        noiseSuppression: rawMode ? false : true,
+        autoGainControl: rawMode ? false : true
       };
-      const colors = palettes[mode] || palettes.frost;
-      const particles = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: mode === 'ember' ? canvas.height + Math.random() * 100 : -20 - Math.random() * 160,
-        r: mode === 'frost' ? 3 + Math.random() * 5 : 4 + Math.random() * 6,
-        vx: (Math.random() - 0.5) * (mode === 'frost' ? 2.2 : 4.2),
-        vy: mode === 'ember' ? -(2.5 + Math.random() * 4) : 2.2 + Math.random() * 4.5,
-        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 10,
-        color: colors[Math.floor(Math.random() * colors.length)], alpha: 0.95
-      }));
-      let frames = 0;
-      if (fxAnimId) cancelAnimationFrame(fxAnimId);
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
-          if (frames > 110) p.alpha = Math.max(0, p.alpha - 0.02);
-          ctx.save(); ctx.globalAlpha = p.alpha; ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          if (mode === 'frost') { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
-          else ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.5);
-          ctx.restore();
-        });
-        if (++frames < 165) fxAnimId = requestAnimationFrame(draw);
-        else canvas.classList.add('hidden');
-      }
-      fxAnimId = requestAnimationFrame(draw);
+      if (deviceId) audioConstraints.deviceId = { ideal: deviceId };
+
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      this.sampleRate = this.ctx.sampleRate || 48000;
+
+      this.source = this.ctx.createMediaStreamSource(this.stream);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.waveData = new Uint8Array(this.analyser.frequencyBinCount);
+
+      this.processor = this.ctx.createScriptProcessor(4096, 1, 1);
+      this.muteGain = this.ctx.createGain();
+      this.muteGain.gain.value = 0;
+
+      this.processor.onaudioprocess = (ev) => {
+        const input = ev.inputBuffer.getChannelData(0);
+        let sum = 0, peak = 0;
+        for (let i = 0; i < input.length; i++) {
+          const v = input[i];
+          const a = Math.abs(v);
+          if (a > peak) peak = a;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / input.length);
+        this.currentRms = rms;
+        this.currentPeak = peak;
+
+        if (this.recording) {
+          this.chunks.push(new Float32Array(input));
+          if (peak > this.maxPeak) this.maxPeak = peak;
+          this.sumSq += sum;
+          this.totalSamples += input.length;
+          if (rms > 0.008) this.speechSamples += input.length;
+        }
+      };
+
+      this.source.connect(this.analyser);
+      this.source.connect(this.processor);
+      this.processor.connect(this.muteGain);
+      this.muteGain.connect(this.ctx.destination);
     }
 
-    /* ============================================================
-       5. GEMINI API: WORDS, PvE VERSES & 100% HONEST JUDGE
-    ============================================================ */
-    async function fetchGeminiWithBackoff(payload, maxRetries = 3) {
-      const url = getGeminiUrl();
-      let delay = 1000;
-      for (let attempt = 0; attempt < maxRetries; attempt++) {
+    startCapture() {
+      this.chunks = [];
+      this.maxPeak = 0;
+      this.sumSq = 0;
+      this.totalSamples = 0;
+      this.speechSamples = 0;
+      this.recording = true;
+    }
+
+    stopCapture() {
+      this.recording = false;
+      const merged = this.mergeFloat32(this.chunks);
+      const down = this.downsample(merged, this.sampleRate, 16000);
+      const wavBlob = this.encodeWav(down, 16000);
+      const rms = this.totalSamples > 0 ? Math.sqrt(this.sumSq / this.totalSamples) : 0;
+      const speechSec = this.sampleRate > 0 ? (this.speechSamples / this.sampleRate) : 0;
+      const durationSec = this.sampleRate > 0 ? (this.totalSamples / this.sampleRate) : 0;
+      return {
+        blob: wavBlob,
+        url: URL.createObjectURL(wavBlob),
+        rms,
+        peak: this.maxPeak,
+        speechSec,
+        durationSec
+      };
+    }
+
+    getWave() {
+      if (this.analyser) this.analyser.getByteTimeDomainData(this.waveData);
+      return this.waveData;
+    }
+
+    close() {
+      this.recording = false;
+      try { if (this.processor) this.processor.disconnect(); } catch (_) {}
+      try { if (this.source) this.source.disconnect(); } catch (_) {}
+      try { if (this.muteGain) this.muteGain.disconnect(); } catch (_) {}
+      try { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      try { if (this.ctx) this.ctx.close(); } catch (_) {}
+      this.processor = null; this.source = null; this.analyser = null;
+      this.muteGain = null; this.stream = null; this.ctx = null;
+      this.currentRms = 0; this.currentPeak = 0;
+    }
+
+    mergeFloat32(list) {
+      let len = 0;
+      for (const a of list) len += a.length;
+      const out = new Float32Array(len);
+      let off = 0;
+      for (const a of list) { out.set(a, off); off += a.length; }
+      return out;
+    }
+
+    downsample(buf, fromRate, toRate) {
+      if (toRate >= fromRate || buf.length === 0) return buf;
+      const ratio = fromRate / toRate;
+      const newLen = Math.round(buf.length / ratio);
+      const out = new Float32Array(newLen);
+      let offsetResult = 0, offsetBuffer = 0;
+      while (offsetResult < out.length) {
+        const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+        let accum = 0, count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer && i < buf.length; i++) {
+          accum += buf[i]; count++;
+        }
+        out[offsetResult] = count > 0 ? accum / count : 0;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return out;
+    }
+
+    encodeWav(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        let s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+      return new Blob([view], { type: 'audio/wav' });
+    }
+  }
+  const wavRec = new WavRecorder();
+
+  /* ==================== GEMINI API CLIENT ==================== */
+  async function callGemini(parts, expectJson = true) {
+    const key = getApiKey();
+    if (!key) throw new Error('NO_KEY');
+
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    let lastErr = null;
+
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const body = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          temperature: 0.95,
+          ...(expectJson ? { responseMimeType: 'application/json' } : {})
+        }
+      };
+
+      for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(body)
           });
-          if (res.ok) return await res.json();
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+            if (!txt) throw new Error('Пустой ответ от Gemini');
+            return expectJson ? parseJsonSafe(txt) : txt;
+          }
           if (res.status === 429 || res.status >= 500) {
-            await new Promise(r => setTimeout(r, delay)); delay *= 2; continue;
+            await sleep(700 * (attempt + 1));
+            continue;
           }
           const errText = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
         } catch (err) {
-          if (attempt === maxRetries - 1) throw err;
-          await new Promise(r => setTimeout(r, delay)); delay *= 2;
+          lastErr = err;
+          if (attempt === 0) await sleep(500);
         }
       }
-      throw new Error('Не удалось связаться с Gemini API');
+    }
+    throw lastErr || new Error('Не удалось связаться с Gemini API');
+  }
+
+  function parseJsonSafe(raw) {
+    const cleaned = String(raw || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if (first !== -1 && last > first) {
+      return JSON.parse(cleaned.slice(first, last + 1));
+    }
+    return JSON.parse(cleaned);
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  /* ==================== WORD & AI VERSE GENERATION ==================== */
+  function getActiveAiChar() {
+    const base = AI_CHARS.find(c => c.id === state.aiCharId) || AI_CHARS[0];
+    if (base.id === 'custom') {
+      const n = document.getElementById('inpCustomAiName').value.trim() || '✨ Кастомный Бот';
+      const s = document.getElementById('inpCustomAiStyle').value.trim() || base.persona;
+      return { ...base, name: n, persona: s };
+    }
+    return base;
+  }
+
+  function pickLocalWords(count) {
+    const bankKey = `${state.wordMode}_${state.censorMode}`;
+    const pool = [...(WORD_BANKS[bankKey] || WORD_BANKS.story_safe)];
+    // Shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const result = [];
+    for (const group of pool) {
+      const fresh = group.filter(w => !state.usedWords.has(w.toLowerCase()));
+      const src = fresh.length >= 2 ? group : group;
+      for (const w of src) {
+        if (result.length < count) {
+          result.push(w);
+          state.usedWords.add(w.toLowerCase());
+        }
+      }
+      if (result.length >= count) break;
+    }
+    while (result.length < count) {
+      const flat = WORD_BANKS[bankKey].flat();
+      result.push(flat[Math.floor(Math.random() * flat.length)]);
+    }
+    return result.slice(0, count);
+  }
+
+  function buildLocalAiLines(words, charObj, opponentName) {
+    const templates = [
+      (w) => `Эй ${opponentName}, мой куплет летит как ${w}`,
+      (w) => `Ты замер на бите, для тебя я — ${w}`,
+      (w) => `На экране холод, в конце строки — ${w}`,
+      (w) => `Закрываю раунд, запомни слово ${w}`
+    ];
+    return words.map((w, i) => templates[i % templates.length](w));
+  }
+
+  async function generateBattlePlan() {
+    const totalTurns = state.rounds * 2;
+    const bars = state.barsPerTurn;
+    const order = state.firstPlayer === 1 ? [1, 2] : [2, 1];
+    const aiChar = getActiveAiChar();
+
+    const plan = [];
+    for (let t = 0; t < totalTurns; t++) {
+      const player = order[t % 2];
+      const isAi = (state.gameMode === 'pve' && player === 2);
+      plan.push({ player, isAi, words: [], aiLines: [] });
     }
 
-    function cleanJsonText(raw) {
-      return String(raw || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+    if (getApiKey()) {
+      try {
+        const avoid = Array.from(state.usedWords).slice(-35).join(', ');
+        const modeDesc = state.wordMode === 'story'
+          ? 'РЕЖИМ "СЮЖЕТНЫЙ": для каждого хода слова должны быть связаны общей смешной темой (можно построить историю).'
+          : 'РЕЖИМ "ПОЛНЫЙ ХАОС": максимально абсурдные, неожиданные и смешные рифмы — можно аббревиатуры (МВД, ФСБ, ЖКХ), топонимы (Саратов, Тяньаньмэнь), термины, еду и т.д.';
+        const censorDesc = state.censorMode === 'hard'
+          ? 'СТИЛЬ 18+ АНДЕГРАУНД: дерзкий уличный сленг, жёсткие комедийные слова для рэп-баттла (без экстремизма и угроз жизни).'
+          : 'СТИЛЬ БЕЗОПАСНЫЙ: без мата, остроумно и смешно.';
+        const schemeDesc = state.scheme === 'AAAA'
+          ? 'Схема рифмовки AAAA: каждые 4 слова в ходе должны чётко рифмоваться друг с другом.'
+          : 'Схема рифмовки AABB: слова 1-2 рифмуются между собой, слова 3-4 рифмуются между собой (и так далее по 4).';
+
+        const needAi = state.gameMode === 'pve';
+        const prompt = `Ты генератор контента для русскоязычного рэп-баттла COLD RHYME ARENA.
+Сгенерируй ровно ${totalTurns} ходов по ${bars} опорных слов на русском языке.
+${modeDesc}
+${censorDesc}
+${schemeDesc}
+Не повторяй слова между собой и избегай этих слов: [${avoid}].
+${needAi ? `Также для ходов, где isAi=true, сочини короткие ритмичные рэп-строки (по 6-10 слов, чтобы успеть прочитать за 1 такт при ${state.bpm} BPM), где каждая строка заканчивается соответствующим опорным словом (допускается менять окончание/падеж). Образ бота: ${aiChar.name} (${aiChar.persona}). Соперник: ${state.p1Name}.` : ''}
+Верни СТРОГО JSON формата:
+{
+  "turns": [
+    {
+      "words": ["слово1", "слово2", ...],
+      "aiLines": ["строка1", "строка2", ...]
+    }
+  ]
+}
+Массив turns должен иметь длину ${totalTurns}, в каждом ходе ровно ${bars} слов. Для ходов человека aiLines пусть будет [].`;
+
+        const res = await callGemini([{ text: prompt }], true);
+        if (res && Array.isArray(res.turns) && res.turns.length >= totalTurns) {
+          for (let i = 0; i < totalTurns; i++) {
+            const tw = Array.isArray(res.turns[i].words) ? res.turns[i].words.map(String).slice(0, bars) : [];
+            if (tw.length === bars) {
+              plan[i].words = tw;
+              tw.forEach(w => state.usedWords.add(w.toLowerCase()));
+            } else {
+              plan[i].words = pickLocalWords(bars);
+            }
+            if (plan[i].isAi) {
+              const al = Array.isArray(res.turns[i].aiLines) ? res.turns[i].aiLines.map(String).slice(0, bars) : [];
+              plan[i].aiLines = al.length === bars ? al : buildLocalAiLines(plan[i].words, aiChar, state.p1Name);
+            }
+          }
+          return plan;
+        }
+      } catch (e) {
+        console.warn('Gemini word gen fallback:', e);
+      }
     }
 
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve((reader.result || '').split(',')[1] || '');
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+    // Fallback local words
+    for (const turn of plan) {
+      turn.words = pickLocalWords(bars);
+      if (turn.isAi) turn.aiLines = buildLocalAiLines(turn.words, aiChar, state.p1Name);
+    }
+    return plan;
+  }
+
+  /* ==================== HONEST AI JUDGE ==================== */
+  async function evaluateBattle() {
+    const p1Name = state.p1Name;
+    const p2Name = state.gameMode === 'pve' ? getActiveAiChar().name : state.p2Name;
+    const p1Words = state.turnsPlan.filter(t => t.player === 1).flatMap(t => t.words);
+    const p2Words = state.turnsPlan.filter(t => t.player === 2).flatMap(t => t.words);
+    const aiLinesAll = state.turnsPlan.filter(t => t.isAi).flatMap(t => t.aiLines);
+
+    const r1 = state.recordings[1];
+    const r2 = state.recordings[2];
+
+    const isSilent = (rec) => !rec || (rec.peak < 0.012 && rec.speechSec < 0.35);
+    const p1Silent = isSilent(r1);
+    const p2Silent = state.gameMode === 'pve' ? false : isSilent(r2);
+
+    // If AI judge disabled or no API key -> return honest local summary
+    if (!state.useJudge || !getApiKey()) {
+      return buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
+    }
+
+    // If BOTH humans were completely silent -> fast honest roast without hallucination
+    if (state.gameMode === 'pvp' && p1Silent && p2Silent) {
+      return {
+        winner: 'draw',
+        winnerTitle: '🥶 МИНУТА МОЛЧАНИЯ (НИЧЬЯ)',
+        coldTemp: 32,
+        roast: `Ребята, рэперы сегодня решили отдохнуть! В микрофон записалась полная тишина у обоих (${p1Name} и ${p2Name}). Бит качал в пустую комнату — проверьте тест микрофона перед реваншем!`,
+        note: 'Оба микрофонных трека оказались тихими — судья честно отказался выдумывать куплеты.',
+        p1: { name: p1Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен' },
+        p2: { name: p2Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен' }
+      };
+    }
+
+    try {
+      const parts = [];
+      const rules = `Ты — харизматичный и 100% ЧЕСТНЫЙ ИИ-судья рэп-баттла COLD RHYME ARENA (в духе мода Фиксая в Майнкрафте).
+Твоя главная метрика — ГРАДУС ХОЛОДА: чем круче и жёстче куплет, тем ХОЛОДНЕЕ температура (от -99°C абсолютный лёд до +35°C душный провал/тишина).
+
+ЖЁСТКИЕ ПРАВИЛА ЧЕСТНОСТИ (НАРУШАТЬ ЗАПРЕЩЕНО):
+1. НИКОГДА не выдумывай слова, которых ты реально не слышал в аудио!
+2. Если в описании указано [ТИШИНА] или ты слышишь в аудио только тишину/шум без речи — ОБЯЗАТЕЛЬНО прямо скажи об этом с юмором (например, "рэпер уснул у микрофона"), поставь оценки 0/10 и температуру от +25°C до +35°C, а в поле heard напиши "🔇 Тишина / речь не разобрана".
+3. Игрокам РАЗРЕШЕНО менять окончания, падежи, род и число опорных слов, свободно импровизировать и использовать англицизмы — НЕ штрафуй за изменение окончаний!
+4. Оценивай реальное попадание в ритм (${state.bpm} BPM), подачу, рифму и смысл/панчи.
+5. В поле heard кратко процитируй 1-3 РЕАЛЬНЫЕ фразы, которые ты действительно услышал от игрока (на русском/с англицизмами).
+
+Участники:
+- Игрок 1: "${p1Name}". Опорные слова: [${p1Words.join(', ')}]. Статус аудио: ${p1Silent ? '[ТИШИНА — микрофон записал пустоту!]' : `[ЕСТЬ ЗВУК: длительность ${r1.durationSec.toFixed(1)}с, активная речь ~${r1.speechSec.toFixed(1)}с, пик ${(r1.peak*100).toFixed(0)}%]`}.
+- Игрок 2: "${p2Name}" ${state.gameMode === 'pve' ? '(ИИ-БОТ)' : ''}. Опорные слова: [${p2Words.join(', ')}]. ${state.gameMode === 'pve' ? `Текст куплета бота: "${aiLinesAll.join(' / ')}".` : `Статус аудио: ${p2Silent ? '[ТИШИНА — микрофон записал пустоту!]' : `[ЕСТЬ ЗВУК: длительность ${r2.durationSec.toFixed(1)}с, активная речь ~${r2.speechSec.toFixed(1)}с, пик ${(r2.peak*100).toFixed(0)}%]`}.`}
+
+Верни СТРОГО JSON:
+{
+  "winner": "p1" | "p2" | "draw",
+  "roast": "Короткий смешной итог-прожарка (2-3 предложения), цепляющийся к реальным фразам игроков",
+  "p1": { "temp": -42, "flow": 8, "rhyme": 7, "meaning": 8, "heard": "Реальные услышанные фразы или пометка о тишине" },
+  "p2": { "temp": -25, "flow": 6, "rhyme": 7, "meaning": 6, "heard": "Реальные услышанные фразы или строки бота" }
+}`;
+      parts.push({ text: rules });
+
+      if (!p1Silent && r1 && r1.blob) {
+        parts.push({ text: `АУДИОЗАПИСЬ ИГРОКА 1 (${p1Name}):` });
+        parts.push({ inlineData: { mimeType: 'audio/wav', data: await blobToBase64(r1.blob) } });
+      }
+      if (state.gameMode === 'pvp' && !p2Silent && r2 && r2.blob) {
+        parts.push({ text: `АУДИОЗАПИСЬ ИГРОКА 2 (${p2Name}):` });
+        parts.push({ inlineData: { mimeType: 'audio/wav', data: await blobToBase64(r2.blob) } });
+      }
+
+      const j = await callGemini(parts, true);
+      const normPlayer = (obj, name, silent, isAi) => {
+        if (silent && !isAi) {
+          return { name, temp: 30, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен в записи' };
+        }
+        return {
+          name,
+          temp: clampInt(obj?.temp, -99, 35, 0),
+          flow: clampInt(obj?.flow, 0, 10, 5),
+          rhyme: clampInt(obj?.rhyme, 0, 10, 5),
+          meaning: clampInt(obj?.meaning, 0, 10, 5),
+          heard: String(obj?.heard || (isAi ? aiLinesAll.join(' / ') : 'Голос обработан'))
+        };
+      };
+
+      const p1Res = normPlayer(j.p1, p1Name, p1Silent, false);
+      const p2Res = normPlayer(j.p2, p2Name, p2Silent, state.gameMode === 'pve');
+
+      let winner = j.winner;
+      if (p1Silent && !p2Silent) winner = 'p2';
+      else if (p2Silent && !p1Silent) winner = 'p1';
+      if (!['p1', 'p2', 'draw'].includes(winner)) {
+        winner = p1Res.temp < p2Res.temp ? 'p1' : (p2Res.temp < p1Res.temp ? 'p2' : 'draw');
+      }
+
+      const bestTemp = Math.min(p1Res.temp, p2Res.temp);
+      const winnerTitle = winner === 'p1' ? `🏆 ПОБЕДИЛ ${p1Name}` : (winner === 'p2' ? `🏆 ПОБЕДИЛ ${p2Name}` : '🤝 НИЧЬЯ');
+
+      return {
+        winner,
+        winnerTitle,
+        coldTemp: bestTemp,
+        roast: String(j.roast || 'Жаркий баттл с ледяными панчами!'),
+        note: '',
+        p1: p1Res,
+        p2: p2Res
+      };
+    } catch (err) {
+      console.error('Judge error:', err);
+      const fb = buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
+      fb.note = `⚠️ Ошибка связи с Gemini API (${err.message}). Проверь VPN и API-ключ, пока можно выбрать победителя вручную ниже.`;
+      return fb;
+    }
+  }
+
+  function buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll) {
+    const scoreFromAudio = (rec, silent) => {
+      if (silent) return { temp: 30, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не записался' };
+      const ratio = Math.min(1, rec.speechSec / Math.max(1, rec.durationSec * 0.7));
+      const pts = Math.max(3, Math.round(ratio * 9));
+      return {
+        temp: Math.round(15 - pts * 7),
+        flow: pts, rhyme: pts, meaning: pts,
+        heard: `🎙️ Записано ${rec.speechSec.toFixed(1)} сек речи (для детальной расшифровки включи ИИ-судью и вставь API-ключ)`
+      };
+    };
+    const p1 = { name: p1Name, ...scoreFromAudio(r1, p1Silent) };
+    const p2 = state.gameMode === 'pve'
+      ? { name: p2Name, temp: -28, flow: 7, rhyme: 8, meaning: 7, heard: aiLinesAll.join(' / ') }
+      : { name: p2Name, ...scoreFromAudio(r2, p2Silent) };
+
+    const winner = p1.temp < p2.temp ? 'p1' : (p2.temp < p1.temp ? 'p2' : 'draw');
+    return {
+      winner,
+      winnerTitle: winner === 'p1' ? `🏆 ПОБЕДИЛ ${p1Name}` : (winner === 'p2' ? `🏆 ПОБЕДИЛ ${p2Name}` : '🤝 НИЧЬЯ'),
+      coldTemp: Math.min(p1.temp, p2.temp),
+      roast: getApiKey()
+        ? 'Оценка рассчитана по активности голоса. Послушай записи ниже и выбери победителя!'
+        : '🔑 API-ключ не добавлен — оценка показана по громкости микрофона. Нажми «🔑 API Ключ» вверху, чтобы включить полноценного ИИ-судью Gemini.',
+      note: '',
+      p1, p2
+    };
+  }
+
+  function clampInt(val, min, max, def) {
+    const n = parseInt(val, 10);
+    if (Number.isNaN(n)) return def;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  /* ==================== BATTLE LOOP ==================== */
+  let waveAnimId = null;
+
+  async function startBattle() {
+    if (state.running) return;
+    syncInputsToState();
+    beatEngine.stop();
+    stopMicPreview();
+    stopParticles();
+
+    state.running = true;
+    state.abortRequested = false;
+    state.recordings = { 1: null, 2: null };
+
+    showScreen('screenArena');
+    const overlay = document.getElementById('countdownOverlay');
+    const cNum = document.getElementById('countdownNum');
+    const cSub = document.getElementById('countdownSub');
+    overlay.classList.add('show');
+    cNum.textContent = '❄️';
+    cSub.textContent = getApiKey() ? 'Генерируем свежие рифмы...' : 'Подбираем слова...';
+
+    // Open microphone BEFORE battle if judge/mic needed
+    let micReady = false;
+    try {
+      await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
+      micReady = true;
+    } catch (e) {
+      console.warn('Mic open failed:', e);
+      cSub.textContent = '⚠️ Микрофон недоступен — идём без записи голоса';
+      await sleep(900);
+    }
+
+    state.turnsPlan = await generateBattlePlan();
+    if (state.abortRequested) return cleanupAbort();
+
+    document.getElementById('arenaBpmBadge').textContent = `${state.bpm} BPM`;
+    document.getElementById('rngBeatVol').value = Math.round(state.beatVolume * 100);
+    beatEngine.setVolume(state.beatVolume);
+    startWaveLoop();
+
+    // 3 - 2 - 1 - ЧИТАЙ!
+    const steps = ['3', '2', '1', 'ЧИТАЙ! 🔥'];
+    for (let i = 0; i < steps.length; i++) {
+      if (state.abortRequested) return cleanupAbort();
+      cNum.textContent = steps[i];
+      cSub.textContent = i < 3 ? `Первый ход: ${getPlayerName(state.turnsPlan[0].player)}` : 'ПОГНАЛИ!';
+      beatEngine.playCountdownBeep(i === 3);
+      await sleep(i === 3 ? 420 : 620);
+    }
+    overlay.classList.remove('show');
+    if (state.abortRequested) return cleanupAbort();
+
+    const beatDur = 60 / state.bpm;
+    const barDur = beatDur * 4;
+    const startAudioTime = beatEngine.start(state.bpm);
+
+    let cursorTime = startAudioTime;
+
+    // Collect merged blobs across multiple rounds per player
+    const playerChunks = { 1: [], 2: [] };
+    const playerStats = {
+      1: { maxPeak: 0, sumSq: 0, totalSamples: 0, speechSamples: 0 },
+      2: { maxPeak: 0, sumSq: 0, totalSamples: 0, speechSamples: 0 }
+    };
+
+    for (let tIdx = 0; tIdx < state.turnsPlan.length; tIdx++) {
+      if (state.abortRequested) return cleanupAbort();
+      const turn = state.turnsPlan[tIdx];
+      const roundNum = Math.floor(tIdx / 2) + 1;
+      document.getElementById('arenaRoundBadge').textContent = `Раунд ${roundNum}/${state.rounds}`;
+
+      // 4-beat switch banner between turns (except before first turn)
+      if (tIdx > 0) {
+        beatEngine.playSfx('scratch');
+        beatEngine.setDuck(false);
+        setStageMode('switch', `🔄 СМЕНА ХОДА → ${getPlayerName(turn.player)}`, 'Готовься забирать микрофон!');
+        document.getElementById('recBadge').classList.remove('on');
+        document.getElementById('aiKaraoke').classList.remove('show');
+        document.getElementById('targetWord').textContent = turn.words[0] || '...';
+        document.getElementById('wordLabel').textContent = 'СЛЕДУЮЩЕЕ СЛОВО:';
+        await runBarsVisual(cursorTime, 1, beatDur, () => {});
+        cursorTime += barDur;
+        if (state.abortRequested) return cleanupAbort();
+      }
+
+      const pName = getPlayerName(turn.player);
+      const isHuman = !turn.isAi;
+      setStageMode(turn.player === 1 ? 'p1' : 'p2',
+        isHuman ? `🎤 ХОДИТ: ${pName}` : `🤖 ЧИТАЕТ БОТ: ${pName}`,
+        `Схема ${state.scheme} • ${state.barsPerTurn} тактов`);
+
+      document.getElementById('wordLabel').textContent = isHuman ? 'РИФМУЙ НА 4-Й УДАР:' : 'КУПЛЕТ БОТА:';
+
+      if (isHuman && micReady) {
+        if (state.tvAudioMode) beatEngine.setDuck(true);
+        wavRec.startCapture();
+        document.getElementById('recBadge').classList.add('on');
+      } else {
+        beatEngine.setDuck(false);
+        document.getElementById('recBadge').classList.remove('on');
+      }
+
+      const karaokeEl = document.getElementById('aiKaraoke');
+      if (turn.isAi) karaokeEl.classList.add('show');
+      else karaokeEl.classList.remove('show');
+
+      let lastSpokenBar = -1;
+      await runBarsVisual(cursorTime, turn.words.length, beatDur, (barIdx, beatIdx) => {
+        document.getElementById('barMeta').textContent = `Такт ${barIdx + 1} из ${turn.words.length} • Схема ${state.scheme}`;
+        const curW = turn.words[barIdx] || '';
+        const nextW = turn.words[barIdx + 1] || (tIdx + 1 < state.turnsPlan.length ? 'Смена хода' : 'Финал!');
+        const twEl = document.getElementById('targetWord');
+        twEl.textContent = curW;
+        if (beatIdx === 3) twEl.classList.add('flash');
+        else twEl.classList.remove('flash');
+        document.getElementById('nextWordPreview').innerHTML = `Дальше: <strong>${escapeHtml(nextW)}</strong>`;
+
+        if (turn.isAi && barIdx !== lastSpokenBar) {
+          lastSpokenBar = barIdx;
+          const line = turn.aiLines[barIdx] || curW;
+          karaokeEl.textContent = line;
+          if (state.aiVoice) speakLine(line, state.bpm);
+        }
       });
+
+      cursorTime += barDur * turn.words.length;
+
+      if (isHuman && micReady) {
+        wavRec.recording = false;
+        const p = turn.player;
+        playerChunks[p].push(...wavRec.chunks);
+        if (wavRec.maxPeak > playerStats[p].maxPeak) playerStats[p].maxPeak = wavRec.maxPeak;
+        playerStats[p].sumSq += wavRec.sumSq;
+        playerStats[p].totalSamples += wavRec.totalSamples;
+        playerStats[p].speechSamples += wavRec.speechSamples;
+        document.getElementById('recBadge').classList.remove('on');
+        beatEngine.setDuck(false);
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
-    async function generateBattleContent() {
-      const { gameMode, rounds, barsPerTurn, scheme, wordMode, rating, p1Name, p2Name } = state.config;
-      const totalTurns = rounds * 2;
-      const avoidList = Array.from(state.sessionUsedWords).slice(-60).join(', ');
-      const order = state.firstPlayer === 1 ? [1, 2] : [2, 1];
-      const aiChar = getActiveAiChar();
+    // Finalize merged WAVs per player
+    for (const p of [1, 2]) {
+      if (playerChunks[p].length > 0) {
+        const merged = wavRec.mergeFloat32(playerChunks[p]);
+        const down = wavRec.downsample(merged, wavRec.sampleRate, 16000);
+        const blob = wavRec.encodeWav(down, 16000);
+        const st = playerStats[p];
+        state.recordings[p] = {
+          blob,
+          url: URL.createObjectURL(blob),
+          rms: st.totalSamples > 0 ? Math.sqrt(st.sumSq / st.totalSamples) : 0,
+          peak: st.maxPeak,
+          speechSec: wavRec.sampleRate > 0 ? st.speechSamples / wavRec.sampleRate : 0,
+          durationSec: wavRec.sampleRate > 0 ? st.totalSamples / wavRec.sampleRate : 0
+        };
+      }
+    }
 
-      const modeDesc = wordMode === 'story'
-        ? `РЕЖИМ "СЮЖЕТНЫЙ": для каждого хода придумай короткую смешную тему (2-4 слова) и рифмы по теме.`
-        : `РЕЖИМ "ПОЛНЫЙ ХАОС": максимально дикие, абсурдные слова! 
+    beatEngine.stop();
+    wavRec.close();
+    stopWaveLoop();
+    state.running = false;
+
+    // Show verdict loading & judge
+    showScreen('screenVerdict');
+    document.getElementById('verdictLoading').style.display = 'block';
+    document.getElementById('verdictContent').style.display = 'none';
+
+    const verdict = await evaluateBattle();
+    renderVerdict(verdict);
+  }
+
+  function runBarsVisual(startT, numBars, beatDur, onBeat) {
+    return new Promise((resolve) => {
+      const totalBeats = numBars * 4;
+      const ball = document.getElementById('beatBall');
+      const cells = [0,1,2,3].map(i => document.getElementById('beat' + i));
+      let lastBeat = -1;
+
+      function frame() {
+        if (state.abortRequested || !beatEngine.ctx) {
+          cells.forEach(c => c.classList.remove('lit'));
+          resolve();
+          return;
+        }
+        const elapsed = beatEngine.ctx.currentTime - startT;
+        const beatFloat = elapsed / beatDur;
+        if (beatFloat >= totalBeats) {
+          cells.forEach(c => c.classList.remove('lit'));
+          resolve();
+          return;
+        }
+        if (beatFloat >= 0) {
+          const curBeatAbs = Math.floor(beatFloat);
+          const barIdx = Math.floor(curBeatAbs / 4);
+          const beatInBar = curBeatAbs % 4;
+          const frac = beatFloat - curBeatAbs;
+
+          // Smooth bouncing ball across 4 columns (12.5%, 37.5%, 62.5%, 87.5%)
+          const fromX = 12.5 + beatInBar * 25;
+          const nextBeatInBar = (beatInBar + 1) % 4;
+          const toX = beatInBar === 3 ? 87.5 : (12.5 + nextBeatInBar * 25);
+          const x = beatInBar === 3 ? (87.5 - frac * 75) : (fromX + (toX - fromX) * frac);
+          const arcY = Math.sin(frac * Math.PI) * 18;
+          ball.style.left = `${x}%`;
+          ball.style.transform = `translateY(${-arcY}px)`;
+
+          if (curBeatAbs !== lastBeat) {
+            lastBeat = curBeatAbs;
+            cells.forEach((c, idx) => c.classList.toggle('lit', idx === beatInBar));
+            onBeat(barIdx, beatInBar);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function setStageMode(mode, title, meta) {
+    const st = document.getElementById('arenaStage');
+    st.classList.remove('p1-turn', 'p2-turn', 'switch-turn');
+    if (mode === 'p1') st.classList.add('p1-turn');
+    else if (mode === 'p2') st.classList.add('p2-turn');
+    else st.classList.add('switch-turn');
+    document.getElementById('turnBanner').textContent = title;
+    document.getElementById('barMeta').textContent = meta;
+  }
+
+  function cleanupAbort() {
+    beatEngine.stop();
+    wavRec.close();
+    stopWaveLoop();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    state.running = false;
+    document.getElementById('countdownOverlay').classList.remove('show');
+    showScreen('screenSetup');
+  }
+
+  function speakLine(text, bpm) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ru-RU';
+      u.rate = bpm >= 125 ? 1.32 : (bpm >= 95 ? 1.15 : 1.0);
+      u.pitch = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function startWaveLoop() {
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      ctx.fillStyle = '#080d1e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const data = wavRec.getWave();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = wavRec.recording ? '#00f0ff' : '#3a4f8a';
+      ctx.beginPath();
+      const slice = canvas.width / data.length;
+      for (let i = 0; i < data.length; i++) {
+        const v = data[i] / 128.0;
+        const y = (v * canvas.height) / 2;
+        if (i === 0) ctx.moveTo(0, y);
+        else ctx.lineTo(i * slice, y);
+      }
+      ctx.stroke();
+      waveAnimId = requestAnimationFrame(draw);
+    }
+    stopWaveLoop();
+    waveAnimId = requestAnimationFrame(draw);
+  }
+  function stopWaveLoop() {
+    if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
+  }
+
+  /* ==================== VERDICT & PARTICLES ==================== */
+  let currentVerdictWinnerApplied = false;
+
+  function renderVerdict(v) {
+    document.getElementById('verdictLoading').style.display = 'none';
+    document.getElementById('verdictContent').style.display = 'block';
+
+    document.getElementById('verdictWinner').textContent = v.winnerTitle;
+    const tb = document.getElementById('verdictTempBadge');
+    tb.textContent = `${v.coldTemp <= 0 ? '🥶' : '🔥'} ${v.coldTemp > 0 ? '+' : ''}${v.coldTemp}°C`;
+    tb.className = `temp-badge ${v.coldTemp <= 0 ? 'temp-cold' : 'temp-warm'}`;
+    document.getElementById('verdictRoast').textContent = v.roast;
+    document.getElementById('verdictNote').textContent = v.note || '';
+
+    const cardsEl = document.getElementById('verdictCards');
+    cardsEl.innerHTML = '';
+
+    [1, 2].forEach(num => {
+      const p = num === 1 ? v.p1 : v.p2;
+      const rec = state.recordings[num];
+      const card = document.createElement('div');
+      card.className = 'card';
+      const tempCls = p.temp <= 0 ? 'temp-cold' : 'temp-warm';
+      const statsHtml = rec
+        ? `<div class="audio-stats">📊 Пик: ${(rec.peak*100).toFixed(0)}% • Активная речь: ${rec.speechSec.toFixed(1)}с / ${rec.durationSec.toFixed(1)}с</div>
+           <audio controls src="${rec.url}"></audio>`
+        : (state.gameMode === 'pve' && num === 2
+            ? `<div class="audio-stats">🤖 Куплет ИИ-персонажа</div>`
+            : `<div class="audio-stats">🔇 Аудиодорожка не записана</div>`);
+
+      card.innerHTML = `
+        <h3>
+          <span>${escapeHtml(p.name)}</span>
+          <span class="temp-badge ${tempCls}" style="font-size:0.9rem;margin:0;padding:3px 10px;">${p.temp > 0 ? '+' : ''}${p.temp}°C</span>
+        </h3>
+        ${scoreBarHtml('🎵 Флоу / Бит', p.flow)}
+        ${scoreBarHtml('🔗 Рифма', p.rhyme)}
+        ${scoreBarHtml('💥 Смысл / Панчи', p.meaning)}
+        <div class="heard-box"><strong>👂 Что реально услышал судья:</strong><br>${escapeHtml(p.heard)}</div>
+        ${statsHtml}
+      `;
+      cardsEl.appendChild(card);
+    });
+
+    document.getElementById('btnPickP1').textContent = `🏆 Отдать победу: ${v.p1.name}`;
+    document.getElementById('btnPickP2').textContent = `🏆 Отдать победу: ${v.p2.name}`;
+
+    currentVerdictWinnerApplied = false;
+    if (v.winner === 'p1') { state.sessionWins.p1++; currentVerdictWinnerApplied = true; }
+    else if (v.winner === 'p2') { state.sessionWins.p2++; currentVerdictWinnerApplied = true; }
+    updateScorePill();
+
+    // Save to Hall of Fame
+    state.hof.unshift({
+      date: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+      winner: v.winnerTitle,
+      temp: v.coldTemp,
+      roast: v.roast,
+      p1: v.p1.name,
+      p2: v.p2.name
+    });
+    saveStorage();
+
+    // Particles + SFX
+    if (v.coldTemp <= 0) {
+      beatEngine.playSfx('freeze');
+      startParticles('ice');
+    } else {
+      beatEngine.playSfx('crowd');
+      startParticles('spark');
+    }
+  }
+
+  function scoreBarHtml(label, val) {
+    const pct = Math.max(0, Math.min(100, val * 10));
+    return `<div class="score-bar-row">
+      <div class="score-bar-head"><span>${label}</span><strong>${val}/10</strong></div>
+      <div class="score-track"><div class="score-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+
+  let particleAnim = null;
+  function startParticles(kind) {
+    stopParticles();
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const items = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: 2 + Math.random() * 4,
+      vy: 1.5 + Math.random() * 3.2,
+      vx: (Math.random() - 0.5) * 1.4,
+      alpha: 0.4 + Math.random() * 0.6
+    }));
+    let frames = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      frames++;
+      for (const p of items) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
+        ctx.globalAlpha = p.alpha * (frames > 220 ? Math.max(0, 1 - (frames - 220) / 80) : 1);
+        ctx.fillStyle = kind === 'ice' ? '#7df9ff' : '#ff9e00';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (frames < 300) particleAnim = requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    particleAnim = requestAnimationFrame(tick);
+  }
+  function stopParticles() {
+    if (particleAnim) { cancelAnimationFrame(particleAnim); particleAnim = null; }
+    const canvas = document.getElementById('particleCanvas');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  /* ==================== MIC DIAGNOSTICS & TEST ==================== */
+  let micPreviewTimer = null;
+
+  async function refreshMicList() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devs.filter(d => d.kind === 'audioinput');
+      const sel = document.getElementById('selMicDevice');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">По умолчанию (системный)</option>';
+      inputs.forEach((d, idx) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label || `Микрофон #${idx + 1}`;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    } catch (_) {}
+  }
+
+  function showDiag(cls, msg) {
+    const box = document.getElementById('micDiagBox');
+    box.className = `diag-box show ${cls}`;
+    box.innerHTML = msg;
+  }
+
+  async function toggleMicPreview() {
+    const btn = document.getElementById('btnTestMic');
+    if (micPreviewTimer) {
+      stopMicPreview();
+      return;
+    }
+    syncInputsToState();
+    try {
+      await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
+      await refreshMicList();
+      btn.textContent = '⏹ Остановить тест';
+      btn.classList.add('active');
+      showDiag('ok', '🎙️ Микрофон активен! Скажи пару слов — полоска должна прыгать.');
+      let zeroFrames = 0;
+      micPreviewTimer = setInterval(() => {
+        const pct = Math.min(100, Math.round(wavRec.currentPeak * 140));
+        document.getElementById('setupMeter').style.width = pct + '%';
+        document.getElementById('micLevelText').textContent = `Уровень: ${pct}% (RMS ${wavRec.currentRms.toFixed(3)})`;
+        const clipEl = document.getElementById('micClipText');
+        if (wavRec.currentPeak > 0.92) {
+          clipEl.textContent = '⚠️ ПЕРЕГРУЗ';
+          clipEl.style.color = '#ff4d6d';
+        } else if (wavRec.currentRms > 0.14) {
+          clipEl.textContent = '🔊 Шумно (включи Режим ТВ)';
+          clipEl.style.color = '#ffd166';
+        } else {
+          clipEl.textContent = '';
+        }
+        if (wavRec.currentPeak === 0) zeroFrames++;
+        else zeroFrames = 0;
+        if (zeroFrames > 35) {
+          showDiag('err', '❌ Приходят пустые нули (0.000). Попробуй переключить тумблер «Сырой звук», выбрать другой микрофон или открыть сайт в обычном Chrome.');
+        }
+      }, 60);
+    } catch (e) {
+      showDiag('err', `❌ Ошибка доступа к микрофону: ${escapeHtml(e.message)}`);
+    }
+  }
+
+  function stopMicPreview() {
+    if (micPreviewTimer) { clearInterval(micPreviewTimer); micPreviewTimer = null; }
+    wavRec.close();
+    const btn = document.getElementById('btnTestMic');
+    btn.textContent = '🎙️ Проверить микрофон';
+    btn.classList.remove('active');
+    document.getElementById('setupMeter').style.width = '0%';
+  }
+
+  async function run3SecTestRecord() {
+    stopMicPreview();
+    syncInputsToState();
+    const btn = document.getElementById('btnTestRec');
+    btn.disabled = true;
+    document.getElementById('testAudioWrap').style.display = 'none';
+    try {
+      await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
+      await refreshMicList();
+      wavRec.startCapture();
+      for (let s = 3; s >= 1; s--) {
+        btn.textContent = `🔴 Говори... (${s}с)`;
+        const startT = Date.now();
+        while (Date.now() - startT < 1000) {
+          const pct = Math.min(100, Math.round(wavRec.currentPeak * 140));
+          document.getElementById('setupMeter').style.width = pct + '%';
+          document.getElementById('micLevelText').textContent = `Запись: ${pct}%`;
+          await sleep(60);
+        }
+      }
+      const res = wavRec.stopCapture();
+      wavRec.close();
+      document.getElementById('setupMeter').style.width = '0%';
+
+      const player = document.getElementById('testAudioPlayer');
+      player.src = res.url;
+      document.getElementById('testAudioWrap').style.display = 'block';
+
+      if (res.peak < 0.012) {
+        showDiag('err', `❌ Записалась тишина (пик ${(res.peak*100).toFixed(1)}%). Проверь разрешения микрофона в Chrome, отключи/переподключи Bluetooth или переключи «Сырой звук».`);
+      } else {
+        showDiag('ok', `✅ Отлично! Голос записан (пик ${(res.peak*100).toFixed(0)}%, речь ${res.speechSec.toFixed(1)}с). Нажми ▶️ ниже, чтобы послушать.`);
+      }
+    } catch (e) {
+      showDiag('err', `❌ Не удалось записать: ${escapeHtml(e.message)}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔴 Тест записи (3 сек)';
+    }
+  }
+
+  /* ==================== UI HELPERS & WIRING ==================== */
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+    document.getElementById(id).classList.add('visible');
+  }
+
+  function getPlayerName(num) {
+    if (num === 1) return state.p1Name;
+    return state.gameMode === 'pve' ? getActiveAiChar().name : state.p2Name;
+  }
+
+  function updateScorePill() {
+    document.getElementById('sessionScore').textContent =
+      `${getPlayerName(1)} ${state.sessionWins.p1} : ${state.sessionWins.p2} ${getPlayerName(2)}`;
+  }
+
+  function syncInputsToState() {
+    state.p1Name = document.getElementById('inpP1').value.trim() || 'MC ЛЁД';
+    state.p2Name = document.getElementById('inpP2').value.trim() || 'MC МОРОЗ';
+    state.aiVoice = document.getElementById('chkAiVoice').checked;
+    state.useJudge = document.getElementById('chkJudge').checked;
+    state.tvAudioMode = document.getElementById('chkTvAudio').checked;
+    state.rawAudio = document.getElementById('chkRawAudio').checked;
+    state.micDeviceId = document.getElementById('selMicDevice').value;
+    updateScorePill();
+  }
+
+  function bindSegmented(id, prop, isNum = false, onChange = null) {
+    const wrap = document.getElementById(id);
+    wrap.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state[prop] = isNum ? Number(btn.dataset.val) : btn.dataset.val;
+        if (onChange) onChange(state[prop]);
+      });
+    });
+  }
+
+  function renderAiChars() {
+    const grid = document.getElementById('aiCharGrid');
+    grid.innerHTML = '';
+    AI_CHARS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char-btn' + (c.id === state.aiCharId ? ' active' : '');
+      btn.innerHTML = `<span class="c-name">${c.name}</span><span class="c-desc">${c.desc}</span>`;
+      btn.addEventListener('click', () => {
+        state.aiCharId = c.id;
+        grid.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('customAiWrap').style.display = c.id === 'custom' ? 'block' : 'none';
+        updateScorePill();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderHof() {
+    const body = document.getElementById('hofBody');
+    if (state.hof.length === 0) {
+      body.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">Пока нет сыгранных баттлов. Запусти первый раунд!</p>';
+      return;
+    }
+    const coldest = state.hof.reduce((min, x) => x.temp < min.temp ? x : min, state.hof[0]);
+    body.innerHTML = `
+      <div class="hof-item" style="border-color:var(--cyan);">
+        <strong style="color:var(--cyan);">❄️ РЕКОРД ХОЛОДА: ${coldest.temp > 0 ? '+' : ''}${coldest.temp}°C</strong><br>
+        ${escapeHtml(coldest.winner)} (${escapeHtml(coldest.p1)} vs ${escapeHtml(coldest.p2)})
+      </div>
+      ${state.hof.slice(0, 12).map(item => `
+        <div class="hof-item">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <strong>${escapeHtml(item.winner)}</strong>
+            <span style="color:var(--gold);">${item.temp > 0 ? '+' : ''}${item.temp}°C • ${item.date}</span>
+          </div>
+          <div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(item.roast)}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function randomizeAll() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const setSeg = (id, val) => {
+      const btn = document.querySelector(`#${id} button[data-val="${val}"]`);
+      if (btn) btn.click();
+    };
+    setSeg('segBpm', pick([85, 95, 125, 140]));
+    setSeg('segBars', pick([4, 8, 12]));
+    setSeg('segRounds', pick([1, 2, 3]));
+    setSeg('segScheme', pick(['AABB', 'AAAA']));
+    setSeg('segWordMode', pick(['story', 'chaos']));
+    setSeg('segCensor', pick(['safe', 'hard']));
+    beatEngine.playSfx('freeze');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ==================== INIT EVENTS ==================== */
+  loadStorage();
+  renderAiChars();
+  updateApiDot();
+  updateScorePill();
+
+  bindSegmented('segGameMode', 'gameMode', false, (val) => {
+    document.getElementById('pvePanel').style.display = val === 'pve' ? 'block' : 'none';
+    document.getElementById('p2InputWrap').style.display = val === 'pve' ? 'none' : 'block';
+    updateScorePill();
+  });
+  bindSegmented('segBpm', 'bpm', true, () => {
+    if (beatEngine.running && !state.running) beatEngine.start(state.bpm);
+  });
+  bindSegmented('segBars', 'barsPerTurn', true);
+  bindSegmented('segRounds', 'rounds', true);
+  bindSegmented('segScheme', 'scheme', false);
+  bindSegmented('segWordMode', 'wordMode', false);
+  bindSegmented('segCensor', 'censorMode', false);
+
+  document.getElementById('inpP1').addEventListener('input', syncInputsToState);
+  document.getElementById('inpP2').addEventListener('input', syncInputsToState);
+  document.getElementById('inpCustomAiName').addEventListener('input', updateScorePill);
+
+  document.getElementById('btnRandomAll').addEventListener('click', randomizeAll);
+
+  document.getElementById('btnPreviewBeat').addEventListener('click', () => {
+    const btn = document.getElementById('btnPreviewBeat');
+    if (beatEngine.running) {
+      beatEngine.stop();
+      btn.textContent = '🔊 Прослушать бит';
+    } else {
+      beatEngine.setDuck(false);
+      beatEngine.setVolume(state.beatVolume);
+      beatEngine.start(state.bpm);
+      btn.textContent = '⏹ Остановить бит';
+    }
+  });
+
+  document.getElementById('btnRefreshMics').addEventListener('click', refreshMicList);
+  document.getElementById('btnTestMic').addEventListener('click', toggleMicPreview);
+  document.getElementById('btnTestRec').addEventListener('click', run3SecTestRecord);
+
+  document.getElementById('btnStartBattle').addEventListener('click', startBattle);
+  document.getElementById('btnAbortBattle').addEventListener('click', () => {
+    state.abortRequested = true;
+    cleanupAbort();
+  });
+
+  document.getElementById('rngBeatVol').addEventListener('input', (e) => {
+    state.beatVolume = Number(e.target.value) / 100;
+    beatEngine.setVolume(state.beatVolume);
+  });
+
+  // Soundboard clicks & keyboard 1-4
+  document.querySelectorAll('.sfx-bar button').forEach(btn => {
+    btn.addEventListener('click', () => beatEngine.playSfx(btn.dataset.sfx));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === '1') beatEngine.playSfx('siren');
+    else if (e.key === '2') beatEngine.playSfx('crowd');
+    else if (e.key === '3') beatEngine.playSfx('freeze');
+    else if (e.key === '4') beatEngine.playSfx('drop');
+  });
+
+  // Verdict buttons
+  document.getElementById('btnPickP1').addEventListener('click', () => {
+    state.sessionWins.p1++;
+    updateScorePill(); saveStorage();
+    document.getElementById('verdictWinner').textContent = `🏆 ПОБЕДИЛ ${getPlayerName(1)}`;
+    beatEngine.playSfx('crowd');
+  });
+  document.getElementById('btnPickP2').addEventListener('click', () => {
+    state.sessionWins.p2++;
+    updateScorePill(); saveStorage();
+    document.getElementById('verdictWinner').textContent = `🏆 ПОБЕДИЛ ${getPlayerName(2)}`;
+    beatEngine.playSfx('crowd');
+  });
+  document.getElementById('btnRematch').addEventListener('click', () => {
+    state.firstPlayer = state.firstPlayer === 1 ? 2 : 1;
+    startBattle();
+  });
+  document.getElementById('btnBackSetup').addEventListener('click', () => {
+    stopParticles();
+    showScreen('screenSetup');
+  });
+
+  // Topbar controls
+  document.getElementById('btnTvMode').addEventListener('click', () => {
+    state.tvLayout = !state.tvLayout;
+    document.body.classList.toggle('tv-mode', state.tvLayout);
+    document.getElementById('btnTvMode').classList.toggle('active', state.tvLayout);
+  });
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  // Modals
+  document.getElementById('btnApiModal').addEventListener('click', () => {
+    document.getElementById('inpApiKey').value = getApiKey();
+    document.getElementById('modalApi').classList.add('open');
+  });
+  document.getElementById('btnSaveApi').addEventListener('click', () => {
+    const val = document.getElementById('inpApiKey').value.trim();
+    localStorage.setItem('cra_gemini_api_key', val);
+    updateApiDot();
+    document.getElementById('modalApi').classList.remove('open');
+  });
+  document.getElementById('btnClearApi').addEventListener('click', () => {
+    localStorage.removeItem('cra_gemini_api_key');
+    document.getElementById('inpApiKey').value = '';
+    updateApiDot();
+  });
+
+  document.getElementById('btnHof').addEventListener('click', () => {
+    renderHof();
+    document.getElementById('modalHof').classList.add('open');
+  });
+  document.getElementById('btnResetHof').addEventListener('click', () => {
+    state.hof = [];
+    state.sessionWins = { p1: 0, p2: 0 };
+    saveStorage();
+    updateScorePill();
+    renderHof();
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+})();
+</script>
+</body>
+</html>
