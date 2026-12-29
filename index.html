@@ -2,212 +2,354 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#070913">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060812">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>COLD RHYME ARENA v5.1</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>COLD RHYME ARENA v6.0</title>
 <style>
   :root {
-    --bg: #070913;
-    --bg2: #0d1224;
-    --card: #111830;
-    --card-border: #1f2b52;
-    --cyan: #00f0ff;
-    --pink: #ff2a85;
-    --purple: #9d4edd;
-    --gold: #ffd166;
-    --green: #06d6a0;
+    --bg: #050711;
+    --card: rgba(14, 21, 43, 0.88);
+    --card-solid: #0f1730;
+    --border: rgba(88, 128, 224, 0.24);
+    --border-strong: rgba(0, 229, 255, 0.44);
+    --cyan: #00e5ff;
+    --pink: #ff2e88;
+    --violet: #9b5de5;
+    --gold: #ffcf56;
+    --green: #00e0a4;
     --red: #ff4d6d;
-    --text: #eef4ff;
-    --muted: #8b9bc4;
-    --radius: 14px;
+    --text: #f2f6ff;
+    --muted: #8ea0c9;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
-    background: radial-gradient(circle at 20% 0%, #121b3a 0%, var(--bg) 60%);
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 229, 255, 0.14), transparent 60%),
+      radial-gradient(ellipse 70% 45% at 88% 5%, rgba(255, 46, 136, 0.13), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(155, 93, 229, 0.11), transparent 60%),
+      var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
+    line-height: 1.35;
   }
+
   body.tv-mode {
     overflow: hidden;
     height: 100vh;
+    height: 100dvh;
   }
+
   .app {
-    max-width: 1200px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 12px 14px 40px;
+    padding: 10px 12px calc(36px + env(safe-area-inset-bottom));
   }
+
   body.tv-mode .app {
     max-width: 100%;
     height: 100vh;
+    height: 100dvh;
     padding: 8px 14px;
     display: flex;
     flex-direction: column;
+    gap: 8px;
   }
 
-  /* Header */
+  /* ==================== TOP BAR ==================== */
   .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 8px 12px;
     padding: 10px 14px;
-    background: rgba(17, 24, 48, 0.85);
-    border: 1px solid var(--card-border);
+    background: rgba(11, 17, 36, 0.9);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     margin-bottom: 12px;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
   }
+  body.tv-mode .topbar {
+    margin-bottom: 0;
+    padding: 7px 14px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .brand {
     display: flex;
     align-items: center;
     gap: 8px;
     font-weight: 900;
-    letter-spacing: 0.5px;
-    font-size: 1.05rem;
-    background: linear-gradient(90deg, var(--cyan), #a6f7ff, var(--pink));
+    letter-spacing: 0.6px;
+    font-size: 1.06rem;
+    background: linear-gradient(95deg, #6ef7ff 0%, var(--cyan) 40%, #d9a7ff 70%, var(--pink) 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
+    white-space: nowrap;
   }
+
+  .ver-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: var(--cyan);
+    -webkit-text-fill-color: var(--cyan);
+    letter-spacing: 0.4px;
+  }
+
   .score-pill {
-    background: #0a0f22;
-    border: 1px solid #263566;
+    background: rgba(7, 11, 26, 0.9);
+    border: 1px solid rgba(255, 207, 86, 0.34);
     border-radius: 999px;
     padding: 5px 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 0.82rem;
+    font-weight: 800;
     color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+
   .top-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    align-items: center;
   }
 
-  /* Buttons */
+  /* ==================== BUTTONS ==================== */
   button {
     font-family: inherit;
     cursor: pointer;
-    border: none;
-    border-radius: 10px;
+    border: 1px solid rgba(110, 145, 230, 0.18);
+    border-radius: var(--radius-sm);
     font-weight: 700;
     color: var(--text);
-    background: #1b264a;
+    background: rgba(25, 36, 70, 0.92);
     padding: 8px 12px;
-    font-size: 0.85rem;
-    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    min-height: 38px;
+    font-size: 0.84rem;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    user-select: none;
   }
-  button:active { transform: scale(0.96); }
-  button:hover { background: #243363; }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:hover:not(:disabled) {
+    background: rgba(34, 49, 92, 0.98);
+    border-color: rgba(130, 175, 255, 0.36);
+  }
   button.active {
-    background: linear-gradient(135deg, #00c4d4, #0077ff);
+    background: linear-gradient(135deg, #00c4d9, #0066ff);
+    border-color: rgba(110, 244, 255, 0.65);
     color: #fff;
-    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+  }
+  button.active-pink {
+    background: linear-gradient(135deg, var(--pink), #b5179e);
+    border-color: rgba(255, 130, 190, 0.65);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(255, 46, 136, 0.32);
+  }
+  button.active-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-color: rgba(255, 220, 130, 0.7);
+    color: #140c00;
+    box-shadow: 0 0 16px rgba(255, 207, 86, 0.28);
   }
   button.pink {
-    background: linear-gradient(135deg, var(--pink), #b5179e);
-    box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+    background: linear-gradient(135deg, var(--pink), #a4138a);
+    border-color: rgba(255, 130, 185, 0.4);
+    box-shadow: 0 6px 18px rgba(255, 46, 136, 0.26);
   }
   button.cyan {
-    background: linear-gradient(135deg, #00d2ff, #3a7bd5);
-    box-shadow: 0 0 16px rgba(0, 210, 255, 0.35);
+    background: linear-gradient(135deg, #00c8f0, #2563eb);
+    border-color: rgba(120, 240, 255, 0.42);
+    box-shadow: 0 6px 18px rgba(0, 200, 240, 0.22);
   }
   button.green {
-    background: linear-gradient(135deg, #06d6a0, #059669);
-    color: #031f17;
+    background: linear-gradient(135deg, #00e0a4, #059669);
+    border-color: rgba(120, 255, 215, 0.45);
+    color: #032118;
   }
   button.danger {
-    background: linear-gradient(135deg, #ff4d6d, #c9184a);
+    background: linear-gradient(135deg, #ff4d6d, #be123c);
+    border-color: rgba(255, 145, 165, 0.4);
   }
   button.ghost {
-    background: transparent;
-    border: 1px solid var(--card-border);
+    background: rgba(10, 16, 36, 0.48);
+    border: 1px solid var(--border);
   }
+  button.sm { padding: 5px 10px; min-height: 32px; font-size: 0.77rem; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
+
   .dot {
     width: 8px; height: 8px; border-radius: 50%; display: inline-block;
     background: var(--gold);
+    box-shadow: 0 0 6px rgba(255, 207, 86, 0.65);
+    flex-shrink: 0;
   }
   .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
-  /* Screens */
-  .screen { display: none; }
+  /* ==================== SCREENS ==================== */
+  .screen { display: none; animation: fadeIn 0.2s ease; }
   .screen.visible { display: block; }
   body.tv-mode .screen.visible {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
   }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  /* Grid / Cards */
-  .grid-2 {
+  /* ==================== LAYOUT / CARDS ==================== */
+  .setup-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-  .card {
-    background: rgba(17, 24, 48, 0.9);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius);
-    padding: 14px;
+  @media (max-width: 820px) {
+    .setup-grid { grid-template-columns: 1fr; }
   }
-  .card h3 {
-    font-size: 0.95rem;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--cyan);
-    margin-bottom: 10px;
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+  }
+  .card.span-2 { grid-column: 1 / -1; }
+
+  .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(110, 145, 230, 0.14);
   }
+  .card-head h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .field { margin-bottom: 11px; }
+  .field:last-child { margin-bottom: 0; }
   .row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-bottom: 10px;
   }
-  .row:last-child { margin-bottom: 0; }
+  .row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 480px) {
+    .row-2.stack-xs { grid-template-columns: 1fr; }
+  }
+
   .label {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     color: var(--muted);
-    margin-bottom: 4px;
-    display: block;
-    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
   }
+
   input[type="text"], input[type="password"], select, textarea {
     width: 100%;
-    background: #090e1f;
-    border: 1px solid #263566;
-    border-radius: 10px;
+    background: rgba(7, 11, 26, 0.92);
+    border: 1px solid rgba(110, 145, 230, 0.25);
+    border-radius: var(--radius-sm);
     color: var(--text);
     padding: 9px 11px;
+    min-height: 40px;
     font-size: 0.92rem;
     font-family: inherit;
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   input:focus, select:focus, textarea:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14);
   }
+
   .seg {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     width: 100%;
   }
-  .seg button { flex: 1 1 auto; min-width: 72px; }
+  .seg button {
+    flex: 1 1 auto;
+    min-width: 64px;
+    padding: 8px 9px;
+    font-size: 0.81rem;
+    background: rgba(10, 16, 36, 0.88);
+  }
+  .seg.starter-seg button {
+    flex: 1 1 30%;
+    min-width: 92px;
+    padding: 8px 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   /* Toggles */
   .toggle-row {
@@ -215,58 +357,98 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 7px 10px;
-    background: #0a1024;
-    border: 1px solid #1d294d;
-    border-radius: 10px;
+    padding: 8px 11px;
+    background: rgba(8, 13, 30, 0.82);
+    border: 1px solid rgba(110, 145, 230, 0.16);
+    border-radius: var(--radius-sm);
     margin-bottom: 7px;
   }
-  .toggle-row span { font-size: 0.85rem; }
-  .toggle-row small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; }
-  .switch {
-    position: relative; width: 44px; height: 24px; flex-shrink: 0;
-  }
+  .toggle-row:last-child { margin-bottom: 0; }
+  .toggle-row span { font-size: 0.84rem; font-weight: 600; }
+  .toggle-row small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; margin-top: 1px; }
+  .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
-    position: absolute; inset: 0; background: #26335c; border-radius: 999px; transition: 0.2s; cursor: pointer;
+    position: absolute; inset: 0; background: #26345e; border-radius: 999px; transition: 0.18s; cursor: pointer;
   }
   .slider:before {
     content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
-    background: #fff; border-radius: 50%; transition: 0.2s;
+    background: #fff; border-radius: 50%; transition: 0.18s;
   }
-  .switch input:checked + .slider { background: var(--cyan); }
+  .switch input:checked + .slider { background: linear-gradient(90deg, var(--cyan), #0088ff); }
   .switch input:checked + .slider:before { transform: translateX(20px); }
 
-  /* Mic Meter */
+  /* AI Character Cards */
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 7px;
+  }
+  .char-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 9px 10px;
+    background: rgba(8, 13, 30, 0.86);
+    border: 1px solid rgba(110, 145, 230, 0.2);
+  }
+  .char-btn.active {
+    border-color: var(--pink);
+    background: linear-gradient(135deg, rgba(255, 46, 136, 0.22), rgba(155, 93, 229, 0.2));
+    box-shadow: 0 0 14px rgba(255, 46, 136, 0.26);
+  }
+  .char-btn .c-name { font-size: 0.84rem; font-weight: 800; }
+  .char-btn .c-desc { font-size: 0.7rem; color: var(--muted); font-weight: 400; line-height: 1.25; }
+
+  /* Mic Meter & Diag */
   .meter-wrap {
-    background: #070b18;
-    border: 1px solid #22305c;
-    border-radius: 10px;
-    height: 16px;
+    background: #060a18;
+    border: 1px solid rgba(110, 145, 230, 0.22);
+    border-radius: 999px;
+    height: 14px;
     overflow: hidden;
-    position: relative;
-    margin: 8px 0;
+    margin: 9px 0 5px;
   }
   .meter-fill {
     height: 100%;
     width: 0%;
     background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+    border-radius: 999px;
     transition: width 0.05s linear;
   }
   .diag-box {
     font-size: 0.8rem;
-    padding: 8px 10px;
-    border-radius: 10px;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
     margin-top: 8px;
-    line-height: 1.35;
+    line-height: 1.4;
     display: none;
     word-break: break-word;
   }
   .diag-box.show { display: block; }
-  .diag-box.ok { background: rgba(6, 214, 160, 0.12); border: 1px solid var(--green); color: #9cf5da; }
-  .diag-box.warn { background: rgba(255, 209, 102, 0.12); border: 1px solid var(--gold); color: #ffe59e; }
-  .diag-box.err { background: rgba(255, 77, 109, 0.14); border: 1px solid var(--red); color: #ffb3c1; }
+  .diag-box.ok { background: rgba(0, 224, 164, 0.12); border: 1px solid rgba(0, 224, 164, 0.55); color: #9cf8de; }
+  .diag-box.warn { background: rgba(255, 207, 86, 0.12); border: 1px solid rgba(255, 207, 86, 0.55); color: #ffe7a3; }
+  .diag-box.err { background: rgba(255, 77, 109, 0.14); border: 1px solid rgba(255, 77, 109, 0.6); color: #ffb8c6; }
 
+  /* API Notice Strip */
+  .api-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    border-radius: var(--radius-sm);
+    background: rgba(8, 13, 30, 0.82);
+    border: 1px dashed rgba(110, 145, 230, 0.28);
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .api-strip strong { color: var(--text); }
+  .api-strip code { color: var(--cyan); background: rgba(0, 229, 255, 0.12); padding: 1px 5px; border-radius: 4px; }
+
+  /* Start CTA */
   .start-wrap {
     margin-top: 14px;
     display: flex;
@@ -274,43 +456,23 @@
     flex-wrap: wrap;
   }
   .btn-start {
-    flex: 1 1 240px;
-    padding: 16px 20px;
-    font-size: 1.15rem;
+    flex: 1 1 250px;
+    padding: 15px 22px;
+    font-size: 1.12rem;
+    font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
-    border-radius: 14px;
+    border-radius: 15px;
+    min-height: 54px;
   }
 
-  /* AI Character Cards */
-  .char-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-    gap: 7px;
-    margin-top: 6px;
-  }
-  .char-btn {
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    padding: 9px;
-    background: #0a1024;
-    border: 1px solid #22305c;
-  }
-  .char-btn.active {
-    border-color: var(--pink);
-    background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(157, 78, 221, 0.25));
-    box-shadow: 0 0 12px rgba(255, 42, 133, 0.28);
-  }
-  .char-btn .c-name { font-size: 0.85rem; }
-  .char-btn .c-desc { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
-
-  /* Arena Screen */
+  /* ==================== ARENA SCREEN ==================== */
   .arena-wrap {
     display: flex;
     flex-direction: column;
     gap: 10px;
     flex: 1;
+    min-height: 0;
   }
   .arena-head {
     display: flex;
@@ -318,63 +480,135 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 14px;
-    background: rgba(17, 24, 48, 0.9);
-    border: 1px solid var(--card-border);
+    padding: 9px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
   }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: rgba(8, 13, 30, 0.88);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .chip.cyan { color: var(--cyan); border-color: rgba(0, 229, 255, 0.38); }
+  .chip.gold { color: var(--gold); border-color: rgba(255, 207, 86, 0.38); }
   .rec-badge {
     display: none;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 77, 109, 0.2);
+    background: rgba(255, 77, 109, 0.22);
     border: 1px solid var(--red);
-    color: #ff8fa3;
+    color: #ff99ac;
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 800;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
   }
-  .rec-badge.on { display: inline-flex; animation: pulseRec 1s infinite; }
-  @keyframes pulseRec { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .rec-badge.on { display: inline-flex; animation: pulseRec 0.9s infinite; }
+  @keyframes pulseRec { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.97); } }
 
   .stage {
     position: relative;
-    background: radial-gradient(circle at 50% 35%, #16224a 0%, #090d1f 75%);
-    border: 2px solid #27386d;
-    border-radius: 18px;
-    padding: 18px 14px;
+    background: radial-gradient(circle at 50% 30%, rgba(28, 45, 98, 0.78) 0%, rgba(7, 11, 26, 0.95) 75%);
+    border: 2px solid rgba(110, 145, 230, 0.32);
+    border-radius: 20px;
+    padding: 18px 16px;
     text-align: center;
-    min-height: 310px;
+    min-height: 360px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
     flex: 1;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  .stage.p1-turn { border-color: var(--cyan); box-shadow: inset 0 0 35px rgba(0, 240, 255, 0.12); }
-  .stage.p2-turn { border-color: var(--pink); box-shadow: inset 0 0 35px rgba(255, 42, 133, 0.12); }
-  .stage.switch-turn { border-color: var(--gold); box-shadow: inset 0 0 35px rgba(255, 209, 102, 0.16); }
+  body.tv-mode .stage { min-height: 0; padding: 14px 18px; }
+  .stage.p1-turn {
+    border-color: var(--cyan);
+    box-shadow: 0 0 32px rgba(0, 229, 255, 0.14), inset 0 0 55px rgba(0, 229, 255, 0.12);
+  }
+  .stage.p2-turn {
+    border-color: var(--pink);
+    box-shadow: 0 0 32px rgba(255, 46, 136, 0.14), inset 0 0 55px rgba(255, 46, 136, 0.12);
+  }
+  .stage.switch-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 32px rgba(255, 207, 86, 0.18), inset 0 0 55px rgba(255, 207, 86, 0.14);
+  }
 
   .turn-banner {
-    font-size: clamp(1rem, 2.6vw, 1.5rem);
+    font-size: clamp(1.05rem, 2.7vw, 1.65rem);
     font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
   }
+  .p1-turn .turn-banner { color: var(--cyan); }
+  .p2-turn .turn-banner { color: #ff69ad; }
+  .switch-turn .turn-banner { color: var(--gold); }
+
   .bar-meta {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  /* Word Queue Pills */
+  .word-queue {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 10px auto 0;
+    max-width: 880px;
+  }
+  .wq-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(9, 14, 32, 0.75);
+    border: 1px solid rgba(110, 145, 230, 0.22);
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+  .wq-pill.done { opacity: 0.4; text-decoration: line-through; }
+  .wq-pill.current {
+    background: rgba(0, 229, 255, 0.2);
+    border-color: var(--cyan);
+    color: #fff;
+    transform: scale(1.06);
+  }
+  .p2-turn .wq-pill.current {
+    background: rgba(255, 46, 136, 0.24);
+    border-color: var(--pink);
   }
 
   /* Beat Track + Ball */
   .beat-track {
     position: relative;
-    max-width: 760px;
+    max-width: 780px;
     width: 100%;
-    margin: 14px auto;
-    padding: 26px 0 10px;
+    margin: 12px auto 6px;
+    padding: 34px 0 8px;
+  }
+  .beat-rail {
+    position: absolute;
+    left: 12.5%;
+    right: 12.5%;
+    top: 18px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.25), rgba(255, 46, 136, 0.45));
+    z-index: 1;
   }
   .beat-dots {
     display: grid;
@@ -384,117 +618,129 @@
     z-index: 2;
   }
   .beat-cell {
-    background: rgba(10, 15, 34, 0.85);
-    border: 2px solid #28386b;
-    border-radius: 12px;
+    background: rgba(7, 11, 26, 0.88);
+    border: 2px solid rgba(85, 118, 200, 0.35);
+    border-radius: 13px;
     padding: 12px 6px;
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: 1.05rem;
+    font-weight: 900;
     color: var(--muted);
-    transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+    transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
   }
   .beat-cell.lit {
     border-color: var(--cyan);
     color: #fff;
-    background: rgba(0, 240, 255, 0.2);
+    background: rgba(0, 229, 255, 0.24);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
     transform: scale(1.06);
   }
-  .beat-cell.rhyme-beat {
-    border-color: rgba(255, 42, 133, 0.55);
-  }
-  .beat-cell.rhyme-beat.lit {
+  .p2-turn .beat-cell.lit {
     border-color: var(--pink);
-    background: rgba(255, 42, 133, 0.35);
-    box-shadow: 0 0 22px rgba(255, 42, 133, 0.6);
+    background: rgba(255, 46, 136, 0.26);
+    box-shadow: 0 0 18px rgba(255, 46, 136, 0.38);
+  }
+  .beat-cell.rhyme-beat { border-color: rgba(255, 207, 86, 0.48); }
+  .beat-cell.rhyme-beat.lit {
+    border-color: var(--gold);
+    background: rgba(255, 207, 86, 0.28);
+    box-shadow: 0 0 28px rgba(255, 207, 86, 0.65);
+    transform: scale(1.1);
   }
   .beat-ball {
     position: absolute;
-    top: 4px;
+    top: 6px;
     left: 12.5%;
-    width: 24px;
-    height: 24px;
-    margin-left: -12px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffffff, var(--cyan));
-    box-shadow: 0 0 18px var(--cyan);
+    background: radial-gradient(circle at 32% 32%, #ffffff 0%, #99f7ff 45%, var(--cyan) 100%);
+    box-shadow: 0 0 22px var(--cyan);
     z-index: 5;
     pointer-events: none;
   }
+  .p2-turn .beat-ball {
+    background: radial-gradient(circle at 32% 32%, #ffffff 0%, #ffb3d6 45%, var(--pink) 100%);
+    box-shadow: 0 0 22px var(--pink);
+  }
 
   /* Giant Rhyme Word */
-  .word-stage {
-    margin: 8px 0;
-  }
+  .word-stage { margin: 6px 0; }
   .word-label {
     font-size: 0.78rem;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.6px;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+    font-weight: 800;
   }
   .target-word {
-    font-size: clamp(2rem, 6.5vw, 4.4rem);
+    font-size: clamp(2.2rem, 7.2vw, 5.2rem);
     font-weight: 900;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     line-height: 1.05;
     color: #fff;
-    text-shadow: 0 0 22px rgba(0, 240, 255, 0.5);
-    transition: transform 0.09s ease, color 0.09s ease;
+    text-shadow: 0 0 26px rgba(0, 229, 255, 0.45);
+    transition: transform 0.08s ease, color 0.08s ease, text-shadow 0.08s ease;
     word-break: break-word;
   }
   .target-word.flash {
-    transform: scale(1.1);
+    transform: scale(1.11);
     color: var(--gold);
-    text-shadow: 0 0 32px rgba(255, 209, 102, 0.9);
+    text-shadow: 0 0 38px rgba(255, 207, 86, 0.95);
   }
   .next-word {
     margin-top: 8px;
-    font-size: clamp(0.85rem, 2vw, 1.15rem);
+    font-size: clamp(0.88rem, 2vw, 1.15rem);
     color: var(--muted);
   }
-  .next-word strong { color: #b8c9ff; }
+  .next-word strong { color: #d1dcff; }
 
   .ai-karaoke {
     display: none;
-    background: rgba(255, 42, 133, 0.14);
-    border: 1px solid rgba(255, 42, 133, 0.5);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin: 8px auto;
-    max-width: 760px;
-    font-size: clamp(1.05rem, 2.8vw, 1.65rem);
+    background: rgba(255, 46, 136, 0.14);
+    border: 1px solid rgba(255, 46, 136, 0.5);
+    border-radius: 13px;
+    padding: 11px 16px;
+    margin: 8px auto 0;
+    max-width: 780px;
+    font-size: clamp(1rem, 2.7vw, 1.55rem);
     font-weight: 800;
-    color: #ffd6e8;
+    color: #ffe0ee;
     line-height: 1.3;
   }
   .ai-karaoke.show { display: block; }
 
-  /* Countdown Overlay */
+  /* Countdown / Word-gen Overlay */
   .countdown-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(7, 9, 19, 0.88);
+    background: rgba(5, 8, 19, 0.92);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 20;
-    backdrop-filter: blur(4px);
+    padding: 20px;
+    z-index: 25;
+    backdrop-filter: blur(6px);
   }
   .countdown-overlay.show { display: flex; }
   .countdown-num {
-    font-size: clamp(3.5rem, 14vw, 8rem);
+    font-size: clamp(3rem, 13vw, 7.5rem);
     font-weight: 900;
     background: linear-gradient(135deg, var(--cyan), var(--pink));
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
+    line-height: 1.05;
   }
   .countdown-sub {
-    font-size: 1.1rem;
+    font-size: 1.06rem;
     color: var(--gold);
-    margin-top: 8px;
+    margin-top: 10px;
     font-weight: 700;
+    max-width: 480px;
   }
 
   /* Bottom Arena Bar */
@@ -504,15 +750,15 @@
     gap: 10px;
     align-items: center;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 720px) {
     .arena-bottom { grid-template-columns: 1fr; }
   }
   #waveCanvas {
     width: 100%;
-    height: 54px;
-    background: #080d1e;
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
+    height: 52px;
+    background: rgba(7, 11, 26, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 13px;
     display: block;
   }
   .sfx-bar {
@@ -521,202 +767,280 @@
     gap: 6px;
     justify-content: center;
   }
-  .sfx-bar button { padding: 10px 12px; font-size: 0.85rem; }
+  .sfx-bar button { padding: 9px 11px; font-size: 0.82rem; min-height: 44px; }
 
-  /* Verdict Screen */
-  #particleCanvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-  }
+  /* ==================== VERDICT SCREEN ==================== */
+  #particleCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+
+  .verdict-loading { text-align: center; padding: 36px 18px; display: none; }
   .verdict-hero {
     text-align: center;
-    padding: 18px 14px;
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(255, 42, 133, 0.14));
-    border: 1px solid #304582;
-    border-radius: 16px;
+    padding: 20px 16px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.13), rgba(255, 46, 136, 0.14));
+    border: 1px solid rgba(110, 155, 255, 0.35);
+    border-radius: 18px;
     margin-bottom: 12px;
   }
   .winner-title {
-    font-size: clamp(1.4rem, 4vw, 2.3rem);
+    font-size: clamp(1.35rem, 4vw, 2.3rem);
     font-weight: 900;
     color: var(--gold);
     margin-bottom: 6px;
   }
   .roast-box {
     font-size: 1rem;
-    line-height: 1.45;
-    max-width: 780px;
-    margin: 8px auto 0;
-    color: #e9f0ff;
+    line-height: 1.5;
+    max-width: 800px;
+    margin: 10px auto 0;
+    color: #eef3ff;
   }
+  .verdict-note {
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-top: 9px;
+    word-break: break-word;
+  }
+  .verdict-note:empty { display: none; }
+
   .temp-badge {
     display: inline-block;
-    padding: 5px 14px;
+    padding: 5px 15px;
     border-radius: 999px;
     font-size: 1.15rem;
     font-weight: 900;
-    margin: 6px 0;
+    margin: 5px 0;
   }
-  .temp-cold { background: rgba(0, 240, 255, 0.18); border: 1px solid var(--cyan); color: var(--cyan); }
-  .temp-warm { background: rgba(255, 77, 109, 0.18); border: 1px solid var(--red); color: #ff8fa3; }
+  .temp-cold { background: rgba(0, 229, 255, 0.18); border: 1px solid var(--cyan); color: var(--cyan); }
+  .temp-warm { background: rgba(255, 77, 109, 0.18); border: 1px solid var(--red); color: #ff99ac; }
 
-  .score-bar-row { margin: 7px 0; }
-  .score-bar-head {
-    display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px;
-  }
-  .score-track {
-    height: 8px; background: #090e1f; border-radius: 999px; overflow: hidden;
-  }
-  .score-fill {
-    height: 100%; background: linear-gradient(90deg, var(--cyan), var(--pink)); border-radius: 999px;
-  }
+  .score-bar-row { margin: 8px 0; }
+  .score-bar-head { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 4px; }
+  .score-track { height: 8px; background: #080d20; border-radius: 999px; overflow: hidden; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--pink)); border-radius: 999px; transition: width 0.4s ease; }
+
   .heard-box {
-    background: #080d1e;
-    border: 1px solid #202e59;
-    border-radius: 10px;
-    padding: 9px 11px;
+    background: rgba(7, 11, 26, 0.85);
+    border: 1px solid rgba(110, 145, 230, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
     margin-top: 10px;
     font-size: 0.84rem;
-    color: #c5d4f7;
-    line-height: 1.4;
+    color: #cedbff;
+    line-height: 1.45;
   }
-  .audio-stats {
-    font-size: 0.74rem;
-    color: var(--muted);
-    margin-top: 6px;
-  }
-  audio {
-    width: 100%;
-    height: 36px;
-    margin-top: 8px;
+  .audio-stats { font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
+  audio { width: 100%; height: 38px; margin-top: 6px; border-radius: 8px; }
+
+  .verdict-words { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .vw-tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(110, 145, 230, 0.14);
+    color: #b8caff;
   }
 
-  /* Modals */
+  /* ==================== MODALS & TOAST ==================== */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(3, 5, 14, 0.82);
+    background: rgba(2, 4, 12, 0.82);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 14px;
     z-index: 60;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(6px);
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--card);
-    border: 1px solid #2e4078;
-    border-radius: 16px;
-    max-width: 520px;
+    background: var(--card-solid);
+    border: 1px solid rgba(110, 155, 255, 0.35);
+    border-radius: 18px;
+    max-width: 540px;
     width: 100%;
-    max-height: 86vh;
+    max-height: 88vh;
     overflow-y: auto;
-    padding: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
   }
   .modal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
   }
   .modal-head h3 { font-size: 1.05rem; color: var(--cyan); }
+
+  .key-help {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: rgba(7, 11, 26, 0.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+  .key-help strong { color: var(--text); }
+  .key-help code {
+    background: rgba(0, 229, 255, 0.14);
+    color: var(--cyan);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+  }
+
   .hof-item {
-    background: #090e1f;
-    border: 1px solid #1e2c54;
-    border-radius: 10px;
-    padding: 9px 11px;
+    background: rgba(8, 13, 30, 0.85);
+    border: 1px solid rgba(110, 145, 230, 0.18);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
     margin-bottom: 8px;
     font-size: 0.84rem;
   }
+
   .spinner {
-    width: 34px; height: 34px;
-    border: 4px solid #243363;
+    width: 38px; height: 38px;
+    border: 4px solid rgba(110, 145, 230, 0.25);
     border-top-color: var(--cyan);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 14px auto;
+    animation: spin 0.75s linear infinite;
+    margin: 10px auto 12px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%) translateY(90px);
+    background: rgba(14, 21, 45, 0.96);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .range-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(7, 11, 26, 0.85);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  input[type="range"] { accent-color: var(--cyan); width: 86px; cursor: pointer; }
 </style>
 </head>
 <body>
 <canvas id="particleCanvas"></canvas>
+<div id="toast" class="toast"></div>
 
 <div class="app">
   <!-- TOP BAR -->
   <header class="topbar">
-    <div class="brand">❄️ COLD RHYME ARENA <span style="font-size:0.75rem;opacity:0.8">v5.1</span></div>
-    <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
+    <div class="brand-group">
+      <div class="brand">❄️ COLD RHYME ARENA <span class="ver-tag">v6.0</span></div>
+      <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
+    </div>
     <div class="top-actions">
-      <button id="btnHof" type="button">🏆 Зал Славы</button>
-      <button id="btnTvMode" type="button">📺 ТВ 16:9</button>
-      <button id="btnFullscreen" type="button">⛶ Экран</button>
-      <button id="btnApiModal" type="button"><span class="dot" id="apiDot"></span> 🔑 API Ключ</button>
+      <button id="btnHof" type="button" class="sm">🏆 Зал Славы</button>
+      <button id="btnTvMode" type="button" class="sm">📺 ТВ 16:9</button>
+      <button id="btnFullscreen" type="button" class="sm">⛶ Экран</button>
+      <button id="btnApiModal" type="button" class="sm"><span class="dot" id="apiDot"></span> 🔑 API</button>
     </div>
   </header>
 
-  <!-- SETUP SCREEN -->
+  <!-- ==================== SETUP SCREEN ==================== -->
   <main id="screenSetup" class="screen visible">
-    <div class="grid-2">
-      <!-- Column 1: Mode & Players -->
-      <section class="card">
-        <h3>
-          <span>🎤 Режим и Участники</span>
-          <button id="btnRandomAll" type="button" class="pink" style="padding:5px 10px;font-size:0.78rem;">🎲 ПОЛНЫЙ РАНДОМ</button>
-        </h3>
+    <div class="setup-grid">
 
-        <span class="label">Формат баттла</span>
-        <div class="seg row" id="segGameMode">
-          <button type="button" data-val="pvp" class="active">⚔️ 1 на 1 (Два игрока)</button>
-          <button type="button" data-val="pve">🤖 Против ИИ-бота</button>
+      <!-- Card 1: Mode, Players, Who Starts -->
+      <section class="card">
+        <div class="card-head">
+          <h3>🎤 Участники и Порядок</h3>
+          <button id="btnRandomAll" type="button" class="pink sm">🎲 ПОЛНЫЙ РАНДОМ</button>
         </div>
 
-        <div class="row" style="flex-wrap:nowrap;">
-          <div style="flex:1;">
-            <label class="label" for="inpP1">Игрок 1</label>
+        <div class="field">
+          <span class="label">Формат баттла</span>
+          <div class="seg" id="segGameMode">
+            <button type="button" data-val="pvp" class="active">⚔️ 1 на 1</button>
+            <button type="button" data-val="pve">🤖 Против ИИ</button>
+          </div>
+        </div>
+
+        <div class="field row-2 stack-xs">
+          <div>
+            <label class="label" for="inpP1">Игрок 1 (Голубой)</label>
             <input type="text" id="inpP1" value="MC ЛЁД" maxlength="20">
           </div>
-          <div style="flex:1;" id="p2InputWrap">
-            <label class="label" for="inpP2">Игрок 2</label>
+          <div id="p2InputWrap">
+            <label class="label" for="inpP2">Игрок 2 (Розовый)</label>
             <input type="text" id="inpP2" value="MC МОРОЗ" maxlength="20">
           </div>
         </div>
 
+        <!-- WHO STARTS FIRST -->
+        <div class="field">
+          <span class="label">Кто начинает первым</span>
+          <div class="seg starter-seg" id="segStarter">
+            <button type="button" data-val="1" class="active" id="btnStartP1">MC ЛЁД</button>
+            <button type="button" data-val="2" id="btnStartP2">MC МОРОЗ</button>
+            <button type="button" data-val="random">🎲 Случайно</button>
+          </div>
+        </div>
+
         <!-- PvE Panel -->
-        <div id="pvePanel" style="display:none; margin-top:8px;">
-          <span class="label">Выбери ИИ-соперника</span>
-          <div class="char-grid" id="aiCharGrid"></div>
-          <div id="customAiWrap" style="display:none; margin-top:8px;">
+        <div id="pvePanel" style="display:none; margin-top:10px;">
+          <div class="field">
+            <span class="label">Выбери ИИ-соперника</span>
+            <div class="char-grid" id="aiCharGrid"></div>
+          </div>
+          <div id="customAiWrap" style="display:none; margin-bottom:9px;">
             <input type="text" id="inpCustomAiName" placeholder="Имя бота (напр. MC Шаурма)" style="margin-bottom:6px;">
             <input type="text" id="inpCustomAiStyle" placeholder="Стиль (напр. агрессивный повар с базара)">
           </div>
-          <div class="toggle-row" style="margin-top:8px;">
+          <div class="toggle-row">
             <span>🔊 Озвучка куплетов бота<small>Синтез речи браузера поверх бита</small></span>
             <label class="switch"><input type="checkbox" id="chkAiVoice" checked><span class="slider"></span></label>
           </div>
         </div>
       </section>
 
-      <!-- Column 2: Beat & Words -->
+      <!-- Card 2: Beat & Words -->
       <section class="card">
-        <h3>
-          <span>🥁 Бит, Темп и Слова</span>
-          <button id="btnPreviewBeat" type="button" class="cyan" style="padding:5px 10px;font-size:0.78rem;">🔊 Прослушать бит</button>
-        </h3>
-
-        <span class="label">Скорость и стиль бита</span>
-        <div class="seg row" id="segBpm">
-          <button type="button" data-val="85">85 Lo-Fi</button>
-          <button type="button" data-val="95" class="active">95 Boom-Bap</button>
-          <button type="button" data-val="125">125 Grime</button>
-          <button type="button" data-val="140">140 Drill</button>
+        <div class="card-head">
+          <h3>🥁 Бит, Темп и Слова</h3>
+          <button id="btnPreviewBeat" type="button" class="cyan sm">🔊 Слушать бит</button>
         </div>
 
-        <div class="row">
-          <div style="flex:1; min-width:120px;">
+        <div class="field">
+          <span class="label">Скорость и стиль бита</span>
+          <div class="seg" id="segBpm">
+            <button type="button" data-val="85">85 Lo-Fi</button>
+            <button type="button" data-val="95" class="active">95 Boom-Bap</button>
+            <button type="button" data-val="125">125 Grime</button>
+            <button type="button" data-val="140">140 Drill</button>
+          </div>
+        </div>
+
+        <div class="field row-2">
+          <div>
             <span class="label">Тактов на ход</span>
             <div class="seg" id="segBars">
               <button type="button" data-val="4" class="active">4</button>
@@ -724,7 +1048,7 @@
               <button type="button" data-val="12">12</button>
             </div>
           </div>
-          <div style="flex:1; min-width:120px;">
+          <div>
             <span class="label">Раундов</span>
             <div class="seg" id="segRounds">
               <button type="button" data-val="1" class="active">1</button>
@@ -734,15 +1058,15 @@
           </div>
         </div>
 
-        <div class="row">
-          <div style="flex:1; min-width:120px;">
+        <div class="field row-2 stack-xs">
+          <div>
             <span class="label">Схема рифм</span>
             <div class="seg" id="segScheme">
               <button type="button" data-val="AABB" class="active">AABB</button>
               <button type="button" data-val="AAAA">AAAA</button>
             </div>
           </div>
-          <div style="flex:1; min-width:150px;">
+          <div>
             <span class="label">Слова на конце такта</span>
             <div class="seg" id="segWordMode">
               <button type="button" data-val="story" class="active">📖 Сюжет</button>
@@ -751,24 +1075,26 @@
           </div>
         </div>
 
-        <span class="label">Жёсткость слов и панчей</span>
-        <div class="seg" id="segCensor">
-          <button type="button" data-val="safe" class="active">🛡️ Безопасный</button>
-          <button type="button" data-val="hard">🤬 Жёсткий 18+</button>
+        <div class="field">
+          <span class="label">Жёсткость слов и панчей</span>
+          <div class="seg" id="segCensor">
+            <button type="button" data-val="safe" class="active">🛡️ Безопасный</button>
+            <button type="button" data-val="hard">🤬 Жёсткий 18+</button>
+          </div>
         </div>
       </section>
 
-      <!-- Column 3: Mic & TV Calibration -->
-      <section class="card" style="grid-column: 1 / -1;">
-        <h3>
-          <span>🎙️ Микрофон, WAV-запись и ТВ-режим</span>
-          <button id="btnRefreshMics" type="button" class="ghost" style="padding:4px 9px;font-size:0.76rem;">🔄 Обновить микрофоны</button>
-        </h3>
+      <!-- Card 3: Mic & AI Controls -->
+      <section class="card span-2">
+        <div class="card-head">
+          <h3>🎙️ Микрофон, Запись и ТВ-настройки</h3>
+          <button id="btnRefreshMics" type="button" class="ghost sm">🔄 Обновить микрофоны</button>
+        </div>
 
-        <div class="grid-2">
+        <div class="setup-grid">
           <div>
             <div class="toggle-row">
-              <span>⚖️ ИИ-Судья (Gemini)<small>Автовыбор актуальной модели + реальный WAV</small></span>
+              <span>⚖️ ИИ-Судья (Gemini)<small>Слушает реальный WAV без выдумок (с таймаутом)</small></span>
               <label class="switch"><input type="checkbox" id="chkJudge" checked><span class="slider"></span></label>
             </div>
             <div class="toggle-row">
@@ -782,18 +1108,20 @@
           </div>
 
           <div>
-            <label class="label" for="selMicDevice">Выбор микрофона (включая Bluetooth)</label>
-            <select id="selMicDevice" style="margin-bottom:8px;">
-              <option value="">По умолчанию (системный)</option>
-            </select>
+            <div class="field">
+              <label class="label" for="selMicDevice">Микрофон (включая Bluetooth)</label>
+              <select id="selMicDevice">
+                <option value="">По умолчанию (системный)</option>
+              </select>
+            </div>
 
             <div class="row">
-              <button id="btnTestMic" type="button" class="cyan" style="flex:1;">🎙️ Проверить микрофон</button>
-              <button id="btnTestRec" type="button" class="pink" style="flex:1;">🔴 Тест записи (3 сек)</button>
+              <button id="btnTestMic" type="button" class="cyan" style="flex:1;">🎙️ Тест уровня</button>
+              <button id="btnTestRec" type="button" class="pink" style="flex:1;">🔴 Запись 3 сек</button>
             </div>
 
             <div class="meter-wrap"><div class="meter-fill" id="setupMeter"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);">
               <span id="micLevelText">Уровень: 0%</span>
               <span id="micClipText"></span>
             </div>
@@ -804,6 +1132,11 @@
             </div>
           </div>
         </div>
+
+        <div class="api-strip">
+          <span id="apiStripText">🔑 Ключ Gemini API не указан — слова и оценки будут локальными.</span>
+          <button type="button" class="ghost sm" id="btnOpenApiFromStrip">Настроить API →</button>
+        </div>
       </section>
     </div>
 
@@ -812,34 +1145,40 @@
     </div>
   </main>
 
-  <!-- ARENA SCREEN -->
+  <!-- ==================== ARENA SCREEN ==================== -->
   <section id="screenArena" class="screen">
     <div class="arena-wrap">
       <div class="arena-head">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong id="arenaRoundBadge" style="color:var(--cyan);">Раунд 1/1</strong>
-          <span id="arenaBpmBadge" style="color:var(--muted);font-size:0.85rem;">95 BPM</span>
+        <div class="row" style="gap:6px;">
+          <span class="chip cyan" id="arenaRoundBadge">Раунд 1/1</span>
+          <span class="chip" id="arenaBpmBadge">95 BPM</span>
+          <span class="chip gold" id="arenaSourceBadge">📦 Слова: локально</span>
           <span class="rec-badge" id="recBadge">● REC</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <label for="rngBeatVol" style="font-size:0.8rem;color:var(--muted);">🔊 Бит</label>
-          <input type="range" id="rngBeatVol" min="0" max="100" value="75" style="width:90px;">
-          <button id="btnAbortBattle" type="button" class="danger" style="padding:6px 10px;">⏹ Стоп</button>
+        <div class="row" style="gap:8px;">
+          <div class="range-wrap">
+            <label for="rngBeatVol" style="font-size:0.78rem;color:var(--muted);">🔊</label>
+            <input type="range" id="rngBeatVol" min="0" max="100" value="75">
+          </div>
+          <button id="btnAbortBattle" type="button" class="danger sm">⏹ Стоп</button>
         </div>
       </div>
 
       <div class="stage" id="arenaStage">
         <div class="countdown-overlay" id="countdownOverlay">
-          <div class="countdown-num" id="countdownNum">3</div>
-          <div class="countdown-sub" id="countdownSub">Приготовься...</div>
+          <div class="countdown-num" id="countdownNum">❄️</div>
+          <div class="countdown-sub" id="countdownSub">Подготовка...</div>
+          <button type="button" id="btnSkipWordGen" class="ghost sm" style="margin-top:16px; display:none;">⏭ Пропустить ИИ (локальные слова)</button>
         </div>
 
         <div>
           <div class="turn-banner" id="turnBanner">ХОДИТ: MC ЛЁД</div>
           <div class="bar-meta" id="barMeta">Такт 1 из 4 • Схема AABB</div>
+          <div class="word-queue" id="wordQueue"></div>
         </div>
 
         <div class="beat-track">
+          <div class="beat-rail"></div>
           <div class="beat-ball" id="beatBall"></div>
           <div class="beat-dots">
             <div class="beat-cell" id="beat0">1</div>
@@ -858,7 +1197,7 @@
       </div>
 
       <div class="arena-bottom">
-        <canvas id="waveCanvas" width="600" height="54"></canvas>
+        <canvas id="waveCanvas" width="640" height="52"></canvas>
         <div class="sfx-bar">
           <button type="button" data-sfx="siren">[1] 📣 Сирена</button>
           <button type="button" data-sfx="crowd">[2] 😱 Толпа</button>
@@ -869,12 +1208,13 @@
     </div>
   </section>
 
-  <!-- VERDICT SCREEN -->
+  <!-- ==================== VERDICT SCREEN ==================== -->
   <section id="screenVerdict" class="screen">
-    <div id="verdictLoading" class="card" style="text-align:center; padding:34px 16px; display:none;">
+    <div id="verdictLoading" class="card verdict-loading">
       <div class="spinner"></div>
-      <h3 style="justify-content:center; margin-top:8px;">⚖️ ИИ-Судья слушает ваши куплеты...</h3>
-      <p style="color:var(--muted); font-size:0.88rem;">Анализируем реальный WAV-звук, ритм, рифму и панчи</p>
+      <h3 style="color:var(--cyan); margin-bottom:6px;">⚖️ ИИ-Судья слушает ваши куплеты...</h3>
+      <p id="verdictLoadingStatus" style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Отправляем реальный WAV-звук в Gemini</p>
+      <button type="button" id="btnCancelJudge" class="ghost sm">⏹ Отменить и показать записи сразу</button>
     </div>
 
     <div id="verdictContent" style="display:none;">
@@ -882,13 +1222,13 @@
         <div class="winner-title" id="verdictWinner">🏆 ПОБЕДИТЕЛЬ</div>
         <div id="verdictTempBadge" class="temp-badge temp-cold">🥶 -45°C</div>
         <div class="roast-box" id="verdictRoast"></div>
-        <div id="verdictNote" style="font-size:0.78rem; color:var(--gold); margin-top:8px; word-break:break-word;"></div>
+        <div id="verdictNote" class="verdict-note"></div>
       </div>
 
-      <div class="grid-2" id="verdictCards"></div>
+      <div class="setup-grid" id="verdictCards"></div>
 
       <div class="card" id="manualPickCard" style="margin-top:12px; text-align:center;">
-        <span class="label" style="margin-bottom:8px;">Выбрать / переопределить победителя вручную (для счёта сессии):</span>
+        <span class="label" style="justify-content:center; margin-bottom:8px;">Переопределить победителя вручную (счёт сессии обновится корректно):</span>
         <div class="row" style="justify-content:center;">
           <button type="button" id="btnPickP1" class="cyan">Отдать победу Игроку 1</button>
           <button type="button" id="btnPickP2" class="pink">Отдать победу Игроку 2</button>
@@ -896,41 +1236,64 @@
       </div>
 
       <div class="start-wrap">
-        <button type="button" id="btnRematch" class="btn-start cyan">⚡ МГНОВЕННЫЙ РЕВАНШ (СМЕНА ХОДА)</button>
+        <button type="button" id="btnRematch" class="btn-start cyan">⚡ РЕВАНШ (СМЕНА ХОДА)</button>
         <button type="button" id="btnBackSetup" class="btn-start ghost" style="flex:0 1 220px;">⚙️ В настройки</button>
       </div>
     </div>
   </section>
 </div>
 
-<!-- API KEY MODAL -->
+<!-- ==================== API KEY MODAL ==================== -->
 <div class="modal-backdrop" id="modalApi">
   <div class="modal">
     <div class="modal-head">
       <h3>🔑 Gemini API Ключ</h3>
-      <button type="button" class="ghost" data-close="modalApi">✕</button>
+      <button type="button" class="ghost sm" data-close="modalApi">✕</button>
     </div>
-    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; line-height:1.4;">
-      Ключ сохраняется локально в памяти твоего браузера. Игра сама подбирает актуальную доступную модель Gemini для твоего ключа.
-      Получить бесплатно можно на <strong>aistudio.google.com</strong> (с включённым VPN).
-    </p>
-    <label class="label" for="inpApiKey">Вставь ключ (начинается с AIza...)</label>
-    <input type="password" id="inpApiKey" placeholder="AIzaSy...">
+
+    <div class="key-help">
+      <strong>Новый формат ключей с мая 2026:</strong> Google AI Studio теперь выдаёт auth-ключи с префиксом <code>AQ.</code> (старые <code>AIza...</code> отключены).<br>
+      Ключ отправляется через заголовок <code>x-goog-api-key</code> с жёстким таймаутом — бесконечной загрузки больше не будет. Для работы держи VPN включённым.
+    </div>
+
+    <div class="field">
+      <label class="label" for="inpApiKey">API-ключ из aistudio.google.com</label>
+      <input type="password" id="inpApiKey" placeholder="AQ.Ab... (вставь сюда)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+        <span id="keyFormatHint" style="font-size:0.73rem;color:var(--muted);">Поддерживается формат AQ.</span>
+        <button type="button" id="btnToggleKeyVis" class="ghost sm" style="min-height:26px;padding:2px 8px;font-size:0.72rem;">👁 Показать</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="selModelOverride">Модель Gemini</label>
+      <select id="selModelOverride">
+        <option value="auto">Автовыбор (рекомендуется)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (быстрая, бесплатный лимит, аудио)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (мощнее, бесплатный лимит)</option>
+        <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4, бесплатный лимит)</option>
+        <option value="gemini-helium">gemini-helium (новая, бесплатный лимит)</option>
+        <option value="custom">Свой ID модели…</option>
+      </select>
+      <input type="text" id="inpCustomModel" placeholder="Например: gemini-3.5-flash-lite" style="display:none; margin-top:6px;">
+    </div>
+
     <div class="row" style="margin-top:12px;">
       <button type="button" id="btnSaveApi" class="green" style="flex:1;">💾 Сохранить</button>
       <button type="button" id="btnTestApi" class="cyan" style="flex:1;">🧪 Проверить API</button>
-      <button type="button" id="btnClearApi" class="danger">Удалить</button>
+      <button type="button" id="btnCancelApiTest" class="danger sm" style="display:none;">⏹ Отмена</button>
+      <button type="button" id="btnClearApi" class="ghost sm" title="Удалить ключ">🗑️</button>
     </div>
     <div id="apiDiagBox" class="diag-box"></div>
   </div>
 </div>
 
-<!-- HALL OF FAME MODAL -->
+<!-- ==================== HALL OF FAME MODAL ==================== -->
 <div class="modal-backdrop" id="modalHof">
   <div class="modal">
     <div class="modal-head">
       <h3>🏆 Зал Славы</h3>
-      <button type="button" class="ghost" data-close="modalHof">✕</button>
+      <button type="button" class="ghost sm" data-close="modalHof">✕</button>
     </div>
     <div id="hofBody"></div>
     <div class="row" style="margin-top:10px;">
@@ -943,7 +1306,7 @@
 (() => {
   'use strict';
 
-  /* ==================== CONSTANTS & DATA ==================== */
+  /* ==================== CONSTANTS & RHYME BANKS ==================== */
   const AI_CHARS = [
     { id: 'golem', name: '🗿 Железный Голем', desc: 'Тяжёлый бас, охраняет деревню', persona: 'Железный голем из Minecraft, пафосный и тяжёлый охранник деревни' },
     { id: 'teacher', name: '📚 Злой Учитель', desc: 'Ставит двойки и валит на экзамене', persona: 'Строгий школьный учитель, который заваливает двойками и угрожает родительским собранием' },
@@ -953,74 +1316,85 @@
     { id: 'custom', name: '✨ Свой бот', desc: 'Придумай имя и характер сам', persona: 'Смешной и дерзкий рэп-соперник' }
   ];
 
+  // Each item: { w: [4 words], aaaa: bool (true if all 4 rhyme together) }
   const WORD_BANKS = {
     story_safe: [
-      ['мороз', 'прогноз', 'паровоз', 'вопрос'],
-      ['экран', 'капитан', 'ураган', 'карман'],
-      ['микрофон', 'чемпион', 'стадион', 'бастион'],
-      ['дворец', 'боец', 'венец', 'молодец'],
-      ['квартал', 'финал', 'сигнал', 'портал'],
-      ['звезда', 'вода', 'поезда', 'города'],
-      ['секрет', 'билет', 'рассвет', 'привет'],
-      ['огонь', 'ладонь', 'броня', 'погоня'],
-      ['урок', 'звонок', 'рывок', 'поток'],
-      ['герой', 'покой', 'прибой', 'настрой'],
-      ['дракон', 'закон', 'балкон', 'разгон'],
-      ['медаль', 'февраль', 'педаль', 'хрусталь'],
-      ['турнир', 'кумир', 'эфир', 'сувенир'],
-      ['зима', 'дома', 'тьма', 'бальзам']
+      { w: ['мороз', 'прогноз', 'паровоз', 'вопрос'], aaaa: true },
+      { w: ['экран', 'капитан', 'ураган', 'карман'], aaaa: true },
+      { w: ['микрофон', 'чемпион', 'стадион', 'бастион'], aaaa: true },
+      { w: ['дворец', 'боец', 'венец', 'молодец'], aaaa: true },
+      { w: ['квартал', 'финал', 'сигнал', 'портал'], aaaa: true },
+      { w: ['звезда', 'вода', 'поезда', 'города'], aaaa: true },
+      { w: ['секрет', 'билет', 'рассвет', 'привет'], aaaa: true },
+      { w: ['огонь', 'ладонь', 'закон', 'дракон'], aaaa: false },
+      { w: ['урок', 'звонок', 'рывок', 'поток'], aaaa: true },
+      { w: ['герой', 'покой', 'прибой', 'настрой'], aaaa: true },
+      { w: ['медаль', 'февраль', 'педаль', 'хрусталь'], aaaa: true },
+      { w: ['турнир', 'кумир', 'эфир', 'сувенир'], aaaa: true },
+      { w: ['зима', 'дома', 'рассвет', 'привет'], aaaa: false },
+      { w: ['маршрут', 'салют', 'секрет', 'сюжет'], aaaa: false }
     ],
     story_hard: [
-      ['приговор', 'позор', 'перебор', 'хардкор'],
-      ['капкан', 'дурман', 'балаган', 'хулиган'],
-      ['разнос', 'вопрос', 'откос', 'донос'],
-      ['базар', 'кошмар', 'угар', 'удар'],
-      ['кринж', 'блин', 'клинч', 'грабеж'],
-      ['разгром', 'облом', 'фантом', 'дурдом'],
-      ['провал', 'скандал', 'оскал', 'вандал'],
-      ['наезд', 'протест', 'арест', 'подъезд'],
-      ['диагноз', 'заноза', 'угроза', 'доза'],
-      ['понт', 'фронт', 'ремонт', 'горизонт'],
-      ['треш', 'флеш', 'кэш', 'брешь'],
-      ['палач', 'трюкач', 'калач', 'рвач']
+      { w: ['приговор', 'позор', 'перебор', 'хардкор'], aaaa: true },
+      { w: ['капкан', 'дурман', 'балаган', 'хулиган'], aaaa: true },
+      { w: ['разнос', 'вопрос', 'откос', 'донос'], aaaa: true },
+      { w: ['базар', 'кошмар', 'угар', 'удар'], aaaa: true },
+      { w: ['обман', 'карман', 'провал', 'скандал'], aaaa: false },
+      { w: ['разгром', 'облом', 'фантом', 'дурдом'], aaaa: true },
+      { w: ['наезд', 'протест', 'арест', 'подъезд'], aaaa: true },
+      { w: ['диагноз', 'вопрос', 'заноза', 'угроза'], aaaa: false },
+      { w: ['понт', 'фронт', 'ремонт', 'горизонт'], aaaa: true },
+      { w: ['треш', 'кэш', 'палач', 'трюкач'], aaaa: false },
+      { w: ['скандал', 'провал', 'оскал', 'вандал'], aaaa: true },
+      { w: ['хардкор', 'разбор', 'топор', 'забор'], aaaa: true }
     ],
     chaos_safe: [
-      ['МВД', 'ФСБ', 'КПД', 'ДТП'],
-      ['Саратов', 'пиратов', 'автоматов', 'томатов'],
-      ['Тяньаньмэнь', 'пельмень', 'олень', 'сирень'],
-      ['чебурек', 'узбекистан', 'человек', 'оберег'],
-      ['синхрофазотрон', 'макарон', 'домофон', 'граммофон'],
-      ['картошка', 'гармошка', 'матрёшка', 'окно'],
-      ['гидроэлектростанция', 'дистанция', 'квитанция', 'Франция'],
-      ['табуретка', 'котлетка', 'ракетка', 'пипетка'],
-      ['пылесос', 'кокос', 'альбинос', 'вопрос'],
-      ['экскаватор', 'терминатор', 'инкубатор', 'экватор'],
-      ['шаурма', 'хурма', 'кострома', 'кутерьма'],
-      ['калькулятор', 'вентилятор', 'гладиатор', 'симулятор'],
-      ['микроволновка', 'морковка', 'тусовка', 'пуговка'],
-      ['дирижабль', 'ансамбль', 'спектакль', 'бинокль']
+      { w: ['МВД', 'ФСБ', 'КПД', 'ДТП'], aaaa: true },
+      { w: ['Саратов', 'пиратов', 'автоматов', 'томатов'], aaaa: true },
+      { w: ['Тяньаньмэнь', 'пельмень', 'олень', 'сирень'], aaaa: true },
+      { w: ['чебурек', 'человек', 'Узбекистан', 'балаган'], aaaa: false },
+      { w: ['синхрофазотрон', 'домофон', 'макарон', 'граммофон'], aaaa: true },
+      { w: ['картошка', 'гармошка', 'матрёшка', 'окрошка'], aaaa: true },
+      { w: ['гидроэлектростанция', 'дистанция', 'квитанция', 'Франция'], aaaa: true },
+      { w: ['табуретка', 'котлетка', 'ракетка', 'пипетка'], aaaa: true },
+      { w: ['пылесос', 'кокос', 'альбинос', 'абрикос'], aaaa: true },
+      { w: ['экскаватор', 'терминатор', 'инкубатор', 'экватор'], aaaa: true },
+      { w: ['шаурма', 'хурма', 'кострома', 'кутерьма'], aaaa: true },
+      { w: ['калькулятор', 'вентилятор', 'гладиатор', 'симулятор'], aaaa: true },
+      { w: ['микроволновка', 'морковка', 'тусовка', 'пуговка'], aaaa: true },
+      { w: ['дирижабль', 'ансамбль', 'самолёт', 'вертолёт'], aaaa: false }
     ],
     chaos_hard: [
-      ['ФСБ', 'КГБ', 'ДТП', 'МВД'],
-      ['опарыш', 'барыш', 'выигрыш', 'розыгрыш'],
-      ['гепатит', 'гастрит', 'бронхит', 'монолит'],
-      ['военкомат', 'компромат', 'банкомат', 'дипломат'],
-      ['Тяньаньмэнь', 'хрень', 'пельмень', 'мигрень'],
-      ['самогон', 'полигон', 'одеколон', 'лохотрон'],
-      ['катафалк', 'томагавк', 'беспорядок', 'бардак'],
-      ['криминал', 'трибунал', 'маргинал', 'оригинал'],
-      ['шантажист', 'аферист', 'моторист', 'скандалист'],
-      ['гильотина', 'вакцина', 'рутина', 'трясина'],
-      ['психбольница', 'темница', 'граница', 'столица'],
-      ['депутат', 'адвокат', 'дубликат', 'субстрат']
+      { w: ['ФСБ', 'КГБ', 'ДТП', 'МВД'], aaaa: true },
+      { w: ['опарыш', 'барыш', 'выигрыш', 'розыгрыш'], aaaa: true },
+      { w: ['гепатит', 'гастрит', 'бронхит', 'монолит'], aaaa: true },
+      { w: ['военкомат', 'компромат', 'банкомат', 'дипломат'], aaaa: true },
+      { w: ['Тяньаньмэнь', 'хрень', 'пельмень', 'мигрень'], aaaa: true },
+      { w: ['самогон', 'полигон', 'одеколон', 'лохотрон'], aaaa: true },
+      { w: ['катафалк', 'томагавк', 'бардак', 'чудак'], aaaa: false },
+      { w: ['криминал', 'трибунал', 'маргинал', 'оригинал'], aaaa: true },
+      { w: ['шантажист', 'аферист', 'моторист', 'скандалист'], aaaa: true },
+      { w: ['гильотина', 'вакцина', 'рутина', 'трясина'], aaaa: true },
+      { w: ['психбольница', 'темница', 'граница', 'столица'], aaaa: true },
+      { w: ['депутат', 'адвокат', 'дубликат', 'субстрат'], aaaa: true }
     ]
   };
+
+  // Verified active Gemini API models (Dec 2026) — free-tier friendly & audio-capable
+  const DEFAULT_FALLBACK_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-4-hydrogen',
+    'gemini-helium',
+    'gemini-3.6-flash'
+  ];
 
   /* ==================== STATE ==================== */
   const state = {
     gameMode: 'pvp',
     p1Name: 'MC ЛЁД',
     p2Name: 'MC МОРОЗ',
+    starterChoice: '1', // '1' | '2' | 'random'
     aiCharId: 'golem',
     aiVoice: true,
     bpm: 95,
@@ -1034,41 +1408,148 @@
     rawAudio: true,
     micDeviceId: '',
     beatVolume: 0.75,
+    modelOverride: 'auto',
+    customModel: '',
     firstPlayer: 1,
     tvLayout: false,
     usedWords: new Set(),
 
     running: false,
     abortRequested: false,
+    skipWordGenRequested: false,
     turnsPlan: [],
     recordings: { 1: null, 2: null },
     sessionWins: { p1: 0, p2: 0 },
     hof: [],
-    lastModelUsed: ''
+    lastModelUsed: '',
+    lastAwardedWinner: null,
+    currentVerdictPlayers: { p1: 'MC ЛЁД', p2: 'MC МОРОЗ' }
   };
 
+  let activeApiAbort = null;
+  let activeJudgeAbort = null;
+  let activeWordGenAbort = null;
+  let wakeLockRef = null;
+  let toastTimer = null;
+
   /* ==================== STORAGE ==================== */
+  const PREFS_KEY = 'cra_prefs_v6';
+  const API_KEY_STORAGE = 'cra_gemini_api_key';
+
+  function sanitizeApiKey(raw) {
+    let s = String(raw || '').trim();
+    s = s.replace(/^['"`]+|['"`]+$/g, '');
+    s = s.replace(/^(GEMINI_API_KEY|GOOGLE_API_KEY|API_KEY)\s*=\s*/i, '');
+    s = s.replace(/^Bearer\s+/i, '');
+    s = s.replace(/\s+/g, '');
+    return s;
+  }
+
+  function getApiKey() {
+    return sanitizeApiKey(localStorage.getItem(API_KEY_STORAGE) || '');
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        gameMode: state.gameMode,
+        p1Name: state.p1Name,
+        p2Name: state.p2Name,
+        starterChoice: state.starterChoice,
+        aiCharId: state.aiCharId,
+        aiVoice: state.aiVoice,
+        bpm: state.bpm,
+        barsPerTurn: state.barsPerTurn,
+        rounds: state.rounds,
+        scheme: state.scheme,
+        wordMode: state.wordMode,
+        censorMode: state.censorMode,
+        useJudge: state.useJudge,
+        tvAudioMode: state.tvAudioMode,
+        rawAudio: state.rawAudio,
+        beatVolume: state.beatVolume,
+        modelOverride: state.modelOverride,
+        customModel: state.customModel
+      }));
+    } catch (_) {}
+  }
+
   function loadStorage() {
     try {
       const savedHof = JSON.parse(localStorage.getItem('cra_hof_v5') || '[]');
       if (Array.isArray(savedHof)) state.hof = savedHof;
       const savedScore = JSON.parse(localStorage.getItem('cra_score_v5') || 'null');
       if (savedScore && typeof savedScore.p1 === 'number') state.sessionWins = savedScore;
+      const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (prefs && typeof prefs === 'object') {
+        Object.keys(prefs).forEach(k => {
+          if (k in state && prefs[k] !== undefined && prefs[k] !== null) state[k] = prefs[k];
+        });
+      }
     } catch (_) {}
   }
-  function saveStorage() {
+
+  function saveHofAndScore() {
     try {
-      localStorage.setItem('cra_hof_v5', JSON.stringify(state.hof.slice(0, 30)));
+      localStorage.setItem('cra_hof_v5', JSON.stringify(state.hof.slice(0, 40)));
       localStorage.setItem('cra_score_v5', JSON.stringify(state.sessionWins));
     } catch (_) {}
   }
-  function getApiKey() {
-    return (localStorage.getItem('cra_gemini_api_key') || '').trim();
+
+  function showToast(msg, ms = 2600) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
-  function updateApiDot() {
+
+  function updateApiStatusUi(status = null) {
+    const key = getApiKey();
     const dot = document.getElementById('apiDot');
-    if (getApiKey()) dot.classList.add('ok');
-    else dot.classList.remove('ok');
+    const strip = document.getElementById('apiStripText');
+    dot.classList.remove('ok', 'err');
+    if (!key) {
+      strip.innerHTML = '🔑 Ключ Gemini API не указан — слова и оценки будут локальными.';
+      return;
+    }
+    const isOld = key.startsWith('AIza');
+    const isNew = key.startsWith('AQ.');
+    if (status === 'err') {
+      dot.classList.add('err');
+      strip.innerHTML = '⚠️ <strong>Ошибка API ключа</strong> — проверь VPN или открой настройки API.';
+    } else if (isOld) {
+      strip.innerHTML = '⚠️ <strong>Устаревший ключ AIza…</strong> — создай новый ключ формата <code>AQ.</code> в Google AI Studio.';
+    } else {
+      dot.classList.add('ok');
+      const modelNote = state.lastModelUsed
+        ? ` • модель: <strong>${escapeHtml(state.lastModelUsed)}</strong>`
+        : (state.modelOverride !== 'auto' ? ` • ${escapeHtml(getTargetModelHint())}` : '');
+      strip.innerHTML = `✅ Ключ ${isNew ? '<code>AQ.</code>' : 'Gemini'} сохранён${modelNote}`;
+    }
+  }
+
+  function getTargetModelHint() {
+    if (state.modelOverride === 'custom') return state.customModel.trim() || 'gemini-3.5-flash-lite';
+    return state.modelOverride;
+  }
+
+  function updateKeyFormatHint(val) {
+    const hint = document.getElementById('keyFormatHint');
+    const k = sanitizeApiKey(val);
+    if (!k) {
+      hint.textContent = 'Ожидается ключ формата AQ. из Google AI Studio';
+      hint.style.color = 'var(--muted)';
+    } else if (k.startsWith('AQ.')) {
+      hint.textContent = '✓ Современный auth-ключ AQ. распознан';
+      hint.style.color = 'var(--green)';
+    } else if (k.startsWith('AIza')) {
+      hint.textContent = '⚠ Это старый стандартный ключ AIza (отключены в 2026)';
+      hint.style.color = 'var(--gold)';
+    } else {
+      hint.textContent = 'Необычный префикс — проверим через кнопку «Проверить API»';
+      hint.style.color = 'var(--gold)';
+    }
   }
 
   /* ==================== PROCEDURAL BEAT ENGINE ==================== */
@@ -1092,7 +1573,7 @@
         this.master.gain.value = this.baseVol;
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     }
     setVolume(v) {
       this.baseVol = v;
@@ -1123,7 +1604,8 @@
       if (!this.running || !this.ctx) return;
       const stepDur = 60 / this.bpm / 4;
       while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
-        this.scheduleStep(this.step % 16, this.nextNoteTime);
+        const swing = (this.bpm <= 105 && this.step % 2 === 1) ? stepDur * 0.12 : 0;
+        this.scheduleStep(this.step % 16, this.nextNoteTime + swing);
         this.nextNoteTime += stepDur;
         this.step++;
       }
@@ -1131,27 +1613,31 @@
     scheduleStep(s, t) {
       const bpm = this.bpm;
       if (bpm <= 85) {
-        if (s === 0 || s === 10) this.kick(t, 120, 42, 0.25, 0.85);
-        if (s === 4 || s === 12) this.snare(t, 0.14, 0.45, 900);
-        if (s % 2 === 0) this.hat(t, 0.04, s % 4 === 2 ? 0.18 : 0.1);
-        if (s === 0 || s === 8) this.chord(t, s === 0 ? [220, 261.6, 329.6] : [196, 246.9, 293.6], 0.55, 0.11);
+        if (s === 0 || s === 10) this.kick(t, 118, 40, 0.27, 0.85);
+        if (s === 4 || s === 12) this.snare(t, 0.15, 0.42, 850);
+        if (s % 2 === 0) this.hat(t, 0.04, s % 4 === 2 ? 0.17 : 0.09);
+        if (s === 0) this.chord(t, [220, 261.6, 329.6, 392.0], 0.9, 0.075);
+        if (s === 8) this.chord(t, [196, 246.9, 293.6, 349.2], 0.9, 0.075);
       } else if (bpm <= 105) {
-        if (s === 0 || s === 7 || s === 10) this.kick(t, 150, 46, 0.22, 0.95);
+        if (s === 0 || s === 7 || s === 10) this.kick(t, 155, 44, 0.23, 0.95);
         if (s === 4 || s === 12) this.snare(t, 0.16, 0.65, 1300);
-        if (s % 2 === 0) this.hat(t, 0.035, 0.16);
-        if (s === 0 || s === 10) this.bass(t, s === 0 ? 55 : 65.4, 0.28, 0.35);
+        if (s % 2 === 0) this.hat(t, 0.032, s % 4 === 2 ? 0.19 : 0.12);
+        if (s === 0 || s === 10) this.bass(t, s === 0 ? 55 : 65.4, 0.28, 0.34);
+        if (s === 0 || s === 12) this.chord(t, [220, 261.6], 0.22, 0.06);
       } else if (bpm <= 130) {
-        if (s === 0 || s === 6 || s === 10) this.kick(t, 160, 40, 0.18, 0.95);
-        if (s === 4 || s === 12) this.snare(t, 0.12, 0.6, 1800);
-        if (s % 2 === 0 || s === 15) this.hat(t, 0.025, 0.17);
-        if (s === 0 || s === 3 || s === 8 || s === 14) this.bass(t, [49, 55, 49, 65.4][Math.floor(s/4)], 0.16, 0.38, 'sawtooth');
-      } else {
-        if (s === 0 || s === 6 || s === 11) this.kick(t, 140, 36, 0.32, 1.0);
-        if (s === 8) this.snare(t, 0.15, 0.7, 1600);
-        if (s === 0 || s === 2 || s === 3 || s === 4 || s === 6 || s === 8 || s === 10 || s === 12 || s === 14 || s === 15) {
-          this.hat(t, 0.02, 0.15);
+        if (s === 0 || s === 6 || s === 10) this.kick(t, 165, 38, 0.18, 0.95);
+        if (s === 4 || s === 12) this.snare(t, 0.12, 0.62, 1900);
+        if (s % 2 === 0 || s === 15) this.hat(t, 0.024, 0.17);
+        if (s === 0 || s === 3 || s === 8 || s === 14) {
+          this.bass(t, [49, 55, 49, 65.4][Math.floor(s / 4)], 0.16, 0.36, 'sawtooth');
         }
-        if (s === 0 || s === 11) this.bass(t, s === 0 ? 43.65 : 49, 0.38, 0.42, 'sine');
+      } else {
+        if (s === 0 || s === 6 || s === 11) this.kick(t, 142, 34, 0.34, 1.0);
+        if (s === 8) this.snare(t, 0.15, 0.72, 1650);
+        if (s === 0 || s === 2 || s === 3 || s === 4 || s === 6 || s === 8 || s === 10 || s === 12 || s === 14 || s === 15) {
+          this.hat(t, 0.02, (s === 3 || s === 15) ? 0.19 : 0.13);
+        }
+        if (s === 0 || s === 11) this.bass(t, s === 0 ? 43.65 : 49, 0.42, 0.44, 'sine');
       }
     }
     kick(t, f0, f1, dur, vol) {
@@ -1166,7 +1652,7 @@
       o.start(t); o.stop(t + dur + 0.02);
     }
     snare(t, dur, vol, hpFreq) {
-      const bufSize = Math.floor(this.ctx.sampleRate * dur);
+      const bufSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
       const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
@@ -1185,13 +1671,19 @@
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       o.type = type;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.value = type === 'sawtooth' ? 360 : 280;
       o.frequency.setValueAtTime(freq, t);
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(this.master);
+      o.connect(flt); flt.connect(g); g.connect(this.master);
       o.start(t); o.stop(t + dur + 0.02);
     }
     chord(t, freqs, dur, vol) {
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass'; flt.frequency.value = 1100;
+      flt.connect(this.master);
       freqs.forEach(f => {
         const o = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -1199,7 +1691,7 @@
         o.frequency.setValueAtTime(f, t);
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o.connect(g); g.connect(this.master);
+        o.connect(g); g.connect(flt);
         o.start(t); o.stop(t + dur + 0.02);
       });
     }
@@ -1211,7 +1703,7 @@
       o.type = final ? 'sawtooth' : 'sine';
       o.frequency.setValueAtTime(final ? 880 : 520, t);
       if (final) o.frequency.exponentialRampToValueAtTime(220, t + 0.35);
-      g.gain.setValueAtTime(0.32, t);
+      g.gain.setValueAtTime(0.3, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + (final ? 0.38 : 0.16));
       o.connect(g); g.connect(this.master);
       o.start(t); o.stop(t + 0.4);
@@ -1229,7 +1721,7 @@
             o.type = 'sawtooth';
             o.frequency.setValueAtTime(f, t + off);
             o.frequency.linearRampToValueAtTime(f * 0.92, t + off + dur);
-            g.gain.setValueAtTime(0.12, t + off);
+            g.gain.setValueAtTime(0.11, t + off);
             g.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
             o.connect(g); g.connect(this.master);
             o.start(t + off); o.stop(t + off + dur + 0.02);
@@ -1239,11 +1731,12 @@
         const dur = 1.1;
         const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         const src = this.ctx.createBufferSource(); src.buffer = buf;
         const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass'; bp.frequency.setValueAtTime(520, t);
-        bp.frequency.linearRampToValueAtTime(920, t + 0.45);
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(520, t);
+        bp.frequency.linearRampToValueAtTime(940, t + 0.45);
         bp.frequency.linearRampToValueAtTime(480, t + dur);
         bp.Q.value = 3.2;
         const g = this.ctx.createGain();
@@ -1258,7 +1751,7 @@
           const g = this.ctx.createGain();
           o.type = 'sine';
           o.frequency.setValueAtTime(f, t + idx * 0.06);
-          g.gain.setValueAtTime(0.18, t + idx * 0.06);
+          g.gain.setValueAtTime(0.16, t + idx * 0.06);
           g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.06 + 0.45);
           o.connect(g); g.connect(this.master);
           o.start(t + idx * 0.06); o.stop(t + idx * 0.06 + 0.48);
@@ -1280,7 +1773,7 @@
         o.frequency.setValueAtTime(320, t);
         o.frequency.exponentialRampToValueAtTime(980, t + 0.09);
         o.frequency.exponentialRampToValueAtTime(190, t + 0.22);
-        g.gain.setValueAtTime(0.24, t);
+        g.gain.setValueAtTime(0.22, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
         o.connect(g); g.connect(this.master);
         o.start(t); o.stop(t + 0.26);
@@ -1289,7 +1782,7 @@
   }
   const beatEngine = new BeatEngine();
 
-  /* ==================== SEPARATE WAV RECORDER (16 kHz MONO) ==================== */
+  /* ==================== WAV RECORDER (16 kHz MONO) ==================== */
   class WavRecorder {
     constructor() {
       this.ctx = null;
@@ -1382,14 +1875,7 @@
       const rms = this.totalSamples > 0 ? Math.sqrt(this.sumSq / this.totalSamples) : 0;
       const speechSec = this.sampleRate > 0 ? (this.speechSamples / this.sampleRate) : 0;
       const durationSec = this.sampleRate > 0 ? (this.totalSamples / this.sampleRate) : 0;
-      return {
-        blob: wavBlob,
-        url: URL.createObjectURL(wavBlob),
-        rms,
-        peak: this.maxPeak,
-        speechSec,
-        durationSec
-      };
+      return { blob: wavBlob, url: URL.createObjectURL(wavBlob), rms, peak: this.maxPeak, speechSec, durationSec };
     }
 
     getWave() {
@@ -1456,7 +1942,7 @@
       view.setUint32(40, samples.length * 2, true);
       let offset = 44;
       for (let i = 0; i < samples.length; i++) {
-        let s = Math.max(-1, Math.min(1, samples[i]));
+        const s = Math.max(-1, Math.min(1, samples[i]));
         view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
         offset += 2;
       }
@@ -1465,62 +1951,178 @@
   }
   const wavRec = new WavRecorder();
 
-  /* ==================== GEMINI API CLIENT (AUTO MODEL DISCOVERY) ==================== */
+  /* ==================== GEMINI API CLIENT (AQ. HEADER + TIMEOUTS + FALLBACK) ==================== */
   let cachedModels = null;
+  let cachedForKey = '';
 
-  async function discoverGeminiModels(key) {
-    if (cachedModels && cachedModels.length > 0) return cachedModels;
-    const fallback = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-      if (!res.ok) return fallback;
-      const data = await res.json();
-      const rawModels = Array.isArray(data.models) ? data.models : [];
-      const usable = rawModels
-        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-        .map(m => String(m.name || '').replace(/^models\//, ''))
-        .filter(id => {
-          const low = id.toLowerCase();
-          if (!low.startsWith('gemini')) return false;
-          if (/embedding|imagen|veo|tts|audio-preview|native-audio|live|robotics|computer-use|vision|aqa|1\.0|1\.5|2\.0|image-generation|image-preview/.test(low)) {
-            return false;
-          }
-          return true;
-        });
+  function fetchWithTimeout(url, options = {}, timeoutMs = 12000, outerSignal = null) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
 
-      const scoreModel = (id) => {
-        const low = id.toLowerCase();
-        let s = 0;
-        if (low === 'gemini-flash-latest') s += 140;
-        if (low.includes('flash') && !low.includes('lite')) s += 90;
-        else if (low.includes('lite')) s += 70;
-        else if (low.includes('pro')) s += 45;
-        const vm = low.match(/gemini-(\d+)(?:\.(\d+))?/);
-        if (vm) s += parseInt(vm[1], 10) * 16 + parseInt(vm[2] || '0', 10) * 3;
-        if (low.includes('preview') || low.includes('exp')) s -= 6;
-        if (low.includes('thinking')) s -= 15;
-        return s;
-      };
-
-      usable.sort((a, b) => scoreModel(b) - scoreModel(a));
-      const merged = Array.from(new Set([...usable, ...fallback]));
-      cachedModels = merged.slice(0, 6);
-      return cachedModels;
-    } catch (_) {
-      return fallback;
+    const onOuterAbort = () => controller.abort();
+    if (outerSignal) {
+      if (outerSignal.aborted) {
+        clearTimeout(timer);
+        return Promise.reject(Object.assign(new Error('Отменено пользователем'), { name: 'UserAbort' }));
+      }
+      outerSignal.addEventListener('abort', onOuterAbort, { once: true });
     }
+
+    return fetch(url, { ...options, signal: controller.signal })
+      .catch(err => {
+        if (outerSignal && outerSignal.aborted) {
+          throw Object.assign(new Error('Отменено пользователем'), { name: 'UserAbort' });
+        }
+        if (timedOut) {
+          throw new Error(`Таймаут ${Math.round(timeoutMs / 1000)}с — сервер не ответил (проверь VPN/интернет)`);
+        }
+        throw err;
+      })
+      .finally(() => {
+        clearTimeout(timer);
+        if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+      });
   }
 
-  async function callGemini(parts, expectJson = true) {
+  function isUsableTextAudioModel(id) {
+    const low = String(id || '').toLowerCase();
+    if (!low.startsWith('gemini')) return false;
+    if (/embedding|imagen|veo|tts|audio-preview|native-audio|live|transcribe|robotics|computer-use|vision|aqa|image|nano-banana|lyria|decision|deep-research|omni|cyber|1\.0|1\.5|2\.0|2\.5|4-argon|3-pro-preview|3\.1-flash-lite-preview/.test(low)) {
+      return false;
+    }
+    return true;
+  }
+
+  function scoreModel(id) {
+    const low = id.toLowerCase();
+    let s = 0;
+    if (low === 'gemini-3.5-flash-lite') s += 200;
+    else if (low === 'gemini-3.8-flash') s += 190;
+    else if (low === 'gemini-4-hydrogen') s += 180;
+    else if (low === 'gemini-helium') s += 170;
+    else if (low === 'gemini-3.6-flash') s += 120;
+    else if (low === 'gemini-flash-latest') s += 110;
+    else if (low.includes('flash') && !low.includes('lite')) s += 80;
+    else if (low.includes('lite')) s += 75;
+    else if (low.includes('pro')) s += 30;
+    if (low.includes('preview') || low.includes('exp')) s -= 15;
+    return s;
+  }
+
+  async function discoverGeminiModels(key, onProgress = null, outerSignal = null) {
+    if (state.modelOverride && state.modelOverride !== 'auto') {
+      const chosen = state.modelOverride === 'custom'
+        ? (state.customModel.trim() || DEFAULT_FALLBACK_MODELS[0])
+        : state.modelOverride;
+      return Array.from(new Set([chosen, ...DEFAULT_FALLBACK_MODELS]));
+    }
+
+    if (cachedModels && cachedForKey === key && cachedModels.length > 0) {
+      return cachedModels;
+    }
+
+    if (onProgress) onProgress('Шаг 1/2: Получаем список актуальных моделей…');
+
+    const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
+    let data = null;
+    try {
+      const res = await fetchWithTimeout(baseUrl, {
+        method: 'GET',
+        headers: { 'x-goog-api-key': key }
+      }, 9000, outerSignal);
+
+      if (res.ok) {
+        data = await res.json();
+      } else if (res.status === 401 || res.status === 403) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(explainHttpError(res.status, txt));
+      }
+    } catch (err) {
+      if (err.name === 'UserAbort') throw err;
+      if (String(err.message || '').includes('HTTP 401') || String(err.message || '').includes('HTTP 403')) throw err;
+      try {
+        const res2 = await fetchWithTimeout(`${baseUrl}?key=${encodeURIComponent(key)}`, { method: 'GET' }, 8000, outerSignal);
+        if (res2.ok) {
+          data = await res2.json();
+        } else if (res2.status === 401 || res2.status === 403) {
+          const txt = await res2.text().catch(() => '');
+          throw new Error(explainHttpError(res2.status, txt));
+        }
+      } catch (err2) {
+        if (err2.name === 'UserAbort') throw err2;
+        if (String(err2.message || '').includes('HTTP 401') || String(err2.message || '').includes('HTTP 403')) throw err2;
+      }
+    }
+
+    if (data && Array.isArray(data.models)) {
+      const usable = data.models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(isUsableTextAudioModel);
+      usable.sort((a, b) => scoreModel(b) - scoreModel(a));
+      if (usable.length > 0) {
+        cachedModels = Array.from(new Set([...usable, ...DEFAULT_FALLBACK_MODELS])).slice(0, 5);
+        cachedForKey = key;
+        return cachedModels;
+      }
+    }
+    return DEFAULT_FALLBACK_MODELS;
+  }
+
+  function explainHttpError(status, rawBody) {
+    let msg = '';
+    try {
+      const p = JSON.parse(rawBody);
+      msg = p?.error?.message || '';
+      const reason = p?.error?.details?.[0]?.reason || '';
+      if (reason) msg = `${reason}: ${msg}`;
+    } catch (_) {
+      msg = String(rawBody || '').slice(0, 120);
+    }
+
+    if (status === 401) {
+      if (/ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(msg)) {
+        return 'HTTP 401 (ACCESS_TOKEN_TYPE_UNSUPPORTED): новый AQ.-ключ либо ещё активируется (подожди 1 мин), либо в Google Cloud Console в ограничениях выбрано «Gemini API» вместо «Generative Language API».';
+      }
+      return `HTTP 401: ключ не принят (${msg.slice(0, 120)}). Убедись, что скопирован новый AQ.-ключ без пробелов.`;
+    }
+    if (status === 403) {
+      return `HTTP 403: доступ запрещён (${msg.slice(0, 120)}). Проверь VPN (локация должна поддерживаться Gemini API) и статус ключа.`;
+    }
+    if (status === 404) {
+      return `HTTP 404: модель недоступна (${msg.slice(0, 90)})`;
+    }
+    if (status === 429) {
+      return `HTTP 429: исчерпан бесплатный лимит запросов в минуту (${msg.slice(0, 90)})`;
+    }
+    return `HTTP ${status}: ${msg.slice(0, 110)}`;
+  }
+
+  async function callGemini(parts, options = {}) {
+    const {
+      expectJson = true,
+      timeoutMs = 15000,
+      onProgress = null,
+      signal = null,
+      maxModels = 4
+    } = options;
+
     const key = getApiKey();
     if (!key) throw new Error('NO_KEY');
 
-    const models = await discoverGeminiModels(key);
+    const models = (await discoverGeminiModels(key, onProgress, signal)).slice(0, maxModels);
     const errLog = [];
 
-    for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const body = {
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i];
+      if (onProgress) onProgress(`Шаг 2/2: Запрос к ${model} (${i + 1}/${models.length})…`);
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const baseBody = {
         contents: [{ role: 'user', parts }],
         generationConfig: {
           temperature: 0.9,
@@ -1528,54 +2130,85 @@
         }
       };
 
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-            if (!txt) throw new Error('Пустой ответ от модели');
-            state.lastModelUsed = model;
-            return expectJson ? parseJsonSafe(txt) : txt;
-          }
-          const errText = await res.text().catch(() => '');
-          let shortMsg = `HTTP ${res.status}`;
+      let useHeaderAuth = true;
+      let res = null;
+      try {
+        res = await fetchWithTimeout(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': key
+          },
+          body: JSON.stringify(baseBody)
+        }, timeoutMs, signal);
+      } catch (err) {
+        if (err.name === 'UserAbort') throw err;
+        if (/Failed to fetch|NetworkError|Load failed/i.test(String(err.message || ''))) {
+          useHeaderAuth = false;
           try {
-            const parsed = JSON.parse(errText);
-            if (parsed?.error?.message) shortMsg += `: ${parsed.error.message.slice(0, 110)}`;
-          } catch (_) {
-            if (errText) shortMsg += `: ${errText.slice(0, 90)}`;
-          }
-
-          if (res.status === 429 || res.status >= 500) {
-            if (attempt === 0) {
-              await sleep(900);
-              continue;
-            }
-            errLog.push(`${model} → ${shortMsg}`);
-            break;
-          }
-          // 400 / 401 / 403 / 404: don't retry same model
-          errLog.push(`${model} → ${shortMsg}`);
-          if (res.status === 401 || res.status === 403) {
-            throw new Error(`Ключ отклонён (${shortMsg})`);
-          }
-          break;
-        } catch (err) {
-          if (String(err.message || '').startsWith('Ключ отклонён')) throw err;
-          if (attempt === 0) {
-            await sleep(500);
+            res = await fetchWithTimeout(`${endpoint}?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(baseBody)
+            }, Math.min(timeoutMs, 12000), signal);
+          } catch (err2) {
+            if (err2.name === 'UserAbort') throw err2;
+            errLog.push(`${model}: сеть/CORS (${err2.message})`);
             continue;
           }
-          errLog.push(`${model} → ${err.message}`);
-          break;
+        } else {
+          errLog.push(`${model}: ${err.message}`);
+          continue;
         }
       }
+
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        if (!txt) {
+          const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || '';
+          errLog.push(`${model}: пустой ответ${blockReason ? ' (' + blockReason + ')' : ''}`);
+          continue;
+        }
+        state.lastModelUsed = model;
+        updateApiStatusUi('ok');
+        return expectJson ? parseJsonSafe(txt) : txt;
+      }
+
+      const rawErr = await res.text().catch(() => '');
+      const niceErr = explainHttpError(res.status, rawErr);
+
+      if (res.status === 401 || res.status === 403) {
+        updateApiStatusUi('err');
+        throw new Error(niceErr);
+      }
+
+      if (res.status === 400 && expectJson && /response_?mime_?type|json/i.test(rawErr)) {
+        try {
+          const fallbackBody = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.9 } };
+          const urlRetry = useHeaderAuth ? endpoint : `${endpoint}?key=${encodeURIComponent(key)}`;
+          const headersRetry = useHeaderAuth
+            ? { 'Content-Type': 'application/json', 'x-goog-api-key': key }
+            : { 'Content-Type': 'application/json' };
+          const resR = await fetchWithTimeout(urlRetry, { method: 'POST', headers: headersRetry, body: JSON.stringify(fallbackBody) }, timeoutMs, signal);
+          if (resR.ok) {
+            const dR = await resR.json();
+            const tR = dR?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+            if (tR) {
+              state.lastModelUsed = model;
+              updateApiStatusUi('ok');
+              return parseJsonSafe(tR);
+            }
+          }
+        } catch (errR) {
+          if (errR.name === 'UserAbort') throw errR;
+        }
+      }
+
+      errLog.push(`${model}: ${niceErr}`);
     }
+
+    updateApiStatusUi('err');
     throw new Error(errLog.slice(0, 2).join(' | ') || 'Не удалось связаться с Gemini API');
   }
 
@@ -1583,9 +2216,7 @@
     const cleaned = String(raw || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
     const first = cleaned.indexOf('{');
     const last = cleaned.lastIndexOf('}');
-    if (first !== -1 && last > first) {
-      return JSON.parse(cleaned.slice(first, last + 1));
-    }
+    if (first !== -1 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
     return JSON.parse(cleaned);
   }
 
@@ -1617,29 +2248,36 @@
 
   function pickLocalWords(count) {
     const bankKey = `${state.wordMode}_${state.censorMode}`;
-    const pool = [...(WORD_BANKS[bankKey] || WORD_BANKS.story_safe)];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+    let pool = [...(WORD_BANKS[bankKey] || WORD_BANKS.story_safe)];
+    if (state.scheme === 'AAAA') {
+      const aaaaOnly = pool.filter(g => g.aaaa);
+      if (aaaaOnly.length >= 3) pool = aaaaOnly;
     }
+    pool.sort((a, b) => {
+      const ua = a.w.filter(x => !state.usedWords.has(x.toLowerCase())).length;
+      const ub = b.w.filter(x => !state.usedWords.has(x.toLowerCase())).length;
+      if (ua !== ub) return ub - ua;
+      return Math.random() - 0.5;
+    });
+
     const result = [];
     for (const group of pool) {
-      for (const w of group) {
+      if (result.length >= count) break;
+      for (const word of group.w) {
         if (result.length < count) {
-          result.push(w);
-          state.usedWords.add(w.toLowerCase());
+          result.push(word);
+          state.usedWords.add(word.toLowerCase());
         }
       }
-      if (result.length >= count) break;
     }
     while (result.length < count) {
-      const flat = WORD_BANKS[bankKey].flat();
+      const flat = (WORD_BANKS[bankKey] || WORD_BANKS.story_safe).flatMap(g => g.w);
       result.push(flat[Math.floor(Math.random() * flat.length)]);
     }
     return result.slice(0, count);
   }
 
-  function buildLocalAiLines(words, charObj, opponentName) {
+  function buildLocalAiLines(words, opponentName) {
     const templates = [
       (w) => `Эй ${opponentName}, мой куплет летит как ${w}`,
       (w) => `Ты замер на бите, для тебя я — ${w}`,
@@ -1649,7 +2287,7 @@
     return words.map((w, i) => templates[i % templates.length](w));
   }
 
-  async function generateBattlePlan() {
+  async function generateBattlePlan(onStatus) {
     const totalTurns = state.rounds * 2;
     const bars = state.barsPerTurn;
     const order = state.firstPlayer === 1 ? [1, 2] : [2, 1];
@@ -1662,9 +2300,13 @@
       plan.push({ player, isAi, words: [], aiLines: [] });
     }
 
-    if (getApiKey()) {
+    let source = 'local';
+    let sourceLabel = '📦 Слова: локально';
+
+    if (getApiKey() && !state.skipWordGenRequested) {
+      activeWordGenAbort = new AbortController();
       try {
-        const avoid = Array.from(state.usedWords).slice(-35).join(', ');
+        const avoid = Array.from(state.usedWords).slice(-32).join(', ');
         const modeDesc = state.wordMode === 'story'
           ? 'РЕЖИМ "СЮЖЕТНЫЙ": для каждого хода слова должны быть связаны общей смешной темой (можно построить историю).'
           : 'РЕЖИМ "ПОЛНЫЙ ХАОС": максимально абсурдные, неожиданные и смешные рифмы — можно аббревиатуры (МВД, ФСБ, ЖКХ), топонимы (Саратов, Тяньаньмэнь), термины, еду и т.д.';
@@ -1676,25 +2318,30 @@
           : 'Схема рифмовки AABB: слова 1-2 рифмуются между собой, слова 3-4 рифмуются между собой (и так далее по 4).';
 
         const needAi = state.gameMode === 'pve';
+        const aiTurnIndices = plan.map((t, idx) => t.isAi ? idx : -1).filter(x => x >= 0).join(', ');
         const prompt = `Ты генератор контента для русскоязычного рэп-баттла COLD RHYME ARENA.
 Сгенерируй ровно ${totalTurns} ходов по ${bars} опорных слов на русском языке.
 ${modeDesc}
 ${censorDesc}
 ${schemeDesc}
 Не повторяй слова между собой и избегай этих слов: [${avoid}].
-${needAi ? `Также для ходов, где isAi=true, сочини короткие ритмичные рэп-строки (по 6-10 слов, чтобы успеть прочитать за 1 такт при ${state.bpm} BPM), где каждая строка заканчивается соответствующим опорным словом (допускается менять окончание/падеж). Образ бота: ${aiChar.name} (${aiChar.persona}). Соперник: ${state.p1Name}.` : ''}
-Верни СТРОГО JSON формата:
+${needAi ? `Для ходов с индексами [${aiTurnIndices}] сочини короткие ритмичные рэп-строки (6-9 слов, чтобы успеть за 1 такт при ${state.bpm} BPM), заканчивающиеся опорным словом (можно менять окончание). Образ бота: ${aiChar.name} (${aiChar.persona}). Соперник: ${state.p1Name}.` : ''}
+Верни СТРОГО JSON:
 {
   "turns": [
-    {
-      "words": ["слово1", "слово2", ...],
-      "aiLines": ["строка1", "строка2", ...]
-    }
+    { "words": ["слово1", "слово2"], "aiLines": [] }
   ]
 }
-Массив turns должен иметь длину ${totalTurns}, в каждом ходе ровно ${bars} слов. Для ходов человека aiLines пусть будет [].`;
+Массив turns длиной ${totalTurns}, в каждом ходе ровно ${bars} слов.`;
 
-        const res = await callGemini([{ text: prompt }], true);
+        const res = await callGemini([{ text: prompt }], {
+          expectJson: true,
+          timeoutMs: 13000,
+          onProgress: onStatus,
+          signal: activeWordGenAbort.signal,
+          maxModels: 3
+        });
+
         if (res && Array.isArray(res.turns) && res.turns.length >= totalTurns) {
           for (let i = 0; i < totalTurns; i++) {
             const tw = Array.isArray(res.turns[i].words) ? res.turns[i].words.map(String).slice(0, bars) : [];
@@ -1706,25 +2353,33 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
             }
             if (plan[i].isAi) {
               const al = Array.isArray(res.turns[i].aiLines) ? res.turns[i].aiLines.map(String).slice(0, bars) : [];
-              plan[i].aiLines = al.length === bars ? al : buildLocalAiLines(plan[i].words, aiChar, state.p1Name);
+              plan[i].aiLines = al.length === bars ? al : buildLocalAiLines(plan[i].words, state.p1Name);
             }
           }
-          return plan;
+          source = 'gemini';
+          sourceLabel = `✨ Слова: ${state.lastModelUsed || 'Gemini'}`;
+          activeWordGenAbort = null;
+          return { plan, source, sourceLabel };
         }
       } catch (e) {
-        console.warn('Gemini word gen fallback:', e);
+        if (e.name !== 'UserAbort') {
+          showToast(`ИИ не ответил (${String(e.message).slice(0, 60)}) — взяты локальные слова`, 3500);
+        }
+        sourceLabel = '📦 Слова: локально (ИИ недоступен)';
+      } finally {
+        activeWordGenAbort = null;
       }
     }
 
     for (const turn of plan) {
       turn.words = pickLocalWords(bars);
-      if (turn.isAi) turn.aiLines = buildLocalAiLines(turn.words, aiChar, state.p1Name);
+      if (turn.isAi) turn.aiLines = buildLocalAiLines(turn.words, state.p1Name);
     }
-    return plan;
+    return { plan, source, sourceLabel };
   }
 
   /* ==================== HONEST AI JUDGE ==================== */
-  async function evaluateBattle() {
+  async function evaluateBattle(onStatus) {
     const p1Name = state.p1Name;
     const p2Name = state.gameMode === 'pve' ? getActiveAiChar().name : state.p2Name;
     const p1Words = state.turnsPlan.filter(t => t.player === 1).flatMap(t => t.words);
@@ -1733,13 +2388,12 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
     const r1 = state.recordings[1];
     const r2 = state.recordings[2];
-
     const isSilent = (rec) => !rec || (rec.peak < 0.012 && rec.speechSec < 0.35);
     const p1Silent = isSilent(r1);
     const p2Silent = state.gameMode === 'pve' ? false : isSilent(r2);
 
     if (!state.useJudge || !getApiKey()) {
-      return buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
+      return buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, p1Words, p2Words, aiLinesAll);
     }
 
     if (state.gameMode === 'pvp' && p1Silent && p2Silent) {
@@ -1747,34 +2401,35 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         winner: 'draw',
         winnerTitle: '🥶 МИНУТА МОЛЧАНИЯ (НИЧЬЯ)',
         coldTemp: 32,
-        roast: `Ребята, рэперы сегодня решили отдохнуть! В микрофон записалась полная тишина у обоих (${p1Name} и ${p2Name}). Бит качал в пустую комнату — проверьте тест микрофона перед реваншем!`,
+        roast: `Рэперы сегодня решили отдохнуть! В микрофон записалась тишина у обоих (${p1Name} и ${p2Name}). Бит качал в пустую комнату — проверьте тест микрофона перед реваншем!`,
         note: 'Оба микрофонных трека оказались тихими — судья честно отказался выдумывать куплеты.',
-        p1: { name: p1Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен' },
-        p2: { name: p2Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен' }
+        p1: { name: p1Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, words: p1Words, heard: '🔇 Тишина — голос не обнаружен' },
+        p2: { name: p2Name, temp: 32, flow: 0, rhyme: 0, meaning: 0, words: p2Words, heard: '🔇 Тишина — голос не обнаружен' }
       };
     }
 
+    activeJudgeAbort = new AbortController();
     try {
       const parts = [];
       const rules = `Ты — харизматичный и 100% ЧЕСТНЫЙ ИИ-судья рэп-баттла COLD RHYME ARENA (в духе мода Фиксая в Майнкрафте).
-Твоя главная метрика — ГРАДУС ХОЛОДА: чем круче и жёстче куплет, тем ХОЛОДНЕЕ температура (от -99°C абсолютный лёд до +35°C душный провал/тишина).
+Твоя метрика — ГРАДУС ХОЛОДА: чем круче и жёстче куплет, тем ХОЛОДНЕЕ температура (от -99°C абсолютный лёд до +35°C душный провал/тишина).
 
-ЖЁСТКИЕ ПРАВИЛА ЧЕСТНОСТИ (НАРУШАТЬ ЗАПРЕЩЕНО):
+ЖЁСТКИЕ ПРАВИЛА ЧЕСТНОСТИ:
 1. НИКОГДА не выдумывай слова, которых ты реально не слышал в аудио!
-2. Если в описании указано [ТИШИНА] или ты слышишь в аудио только тишину/шум без речи — ОБЯЗАТЕЛЬНО прямо скажи об этом с юмором (например, "рэпер уснул у микрофона"), поставь оценки 0/10 и температуру от +25°C до +35°C, а в поле heard напиши "🔇 Тишина / речь не разобрана".
+2. Если указано [ТИШИНА] или слышна только тишина/шум без речи — прямо пошути про это (напр. "рэпер уснул у микрофона"), поставь оценки 0/10 и температуру от +25°C до +35°C, а в heard напиши "🔇 Тишина / речь не разобрана".
 3. Игрокам РАЗРЕШЕНО менять окончания, падежи, род и число опорных слов, свободно импровизировать и использовать англицизмы — НЕ штрафуй за изменение окончаний!
-4. Оценивай реальное попадание в ритм (${state.bpm} BPM), подачу, рифму и смысл/панчи.
-5. В поле heard кратко процитируй 1-3 РЕАЛЬНЫЕ фразы, которые ты действительно услышал от игрока (на русском/с англицизмами).
+4. Оценивай попадание в ритм (${state.bpm} BPM), подачу, рифму и смысл/панчи.
+5. В heard кратко процитируй 1-3 РЕАЛЬНЫЕ фразы, которые услышал от игрока (на русском и с англицизмами).
 
 Участники:
-- Игрок 1: "${p1Name}". Опорные слова: [${p1Words.join(', ')}]. Статус аудио: ${p1Silent ? '[ТИШИНА — микрофон записал пустоту!]' : `[ЕСТЬ ЗВУК: длительность ${r1.durationSec.toFixed(1)}с, активная речь ~${r1.speechSec.toFixed(1)}с, пик ${(r1.peak*100).toFixed(0)}%]`}.
-- Игрок 2: "${p2Name}" ${state.gameMode === 'pve' ? '(ИИ-БОТ)' : ''}. Опорные слова: [${p2Words.join(', ')}]. ${state.gameMode === 'pve' ? `Текст куплета бота: "${aiLinesAll.join(' / ')}".` : `Статус аудио: ${p2Silent ? '[ТИШИНА — микрофон записал пустоту!]' : `[ЕСТЬ ЗВУК: длительность ${r2.durationSec.toFixed(1)}с, активная речь ~${r2.speechSec.toFixed(1)}с, пик ${(r2.peak*100).toFixed(0)}%]`}.`}
+- Игрок 1: "${p1Name}". Опорные слова: [${p1Words.join(', ')}]. Аудио: ${p1Silent ? '[ТИШИНА]' : `[ЕСТЬ ЗВУК: ${r1.durationSec.toFixed(1)}с, активная речь ~${r1.speechSec.toFixed(1)}с, пик ${(r1.peak*100).toFixed(0)}%]`}.
+- Игрок 2: "${p2Name}" ${state.gameMode === 'pve' ? '(ИИ-БОТ)' : ''}. Опорные слова: [${p2Words.join(', ')}]. ${state.gameMode === 'pve' ? `Текст бота: "${aiLinesAll.join(' / ')}".` : `Аудио: ${p2Silent ? '[ТИШИНА]' : `[ЕСТЬ ЗВУК: ${r2.durationSec.toFixed(1)}с, активная речь ~${r2.speechSec.toFixed(1)}с, пик ${(r2.peak*100).toFixed(0)}%]`}.`}
 
 Верни СТРОГО JSON:
 {
   "winner": "p1" | "p2" | "draw",
-  "roast": "Короткий смешной итог-прожарка (2-3 предложения), цепляющийся к реальным фразам игроков",
-  "p1": { "temp": -42, "flow": 8, "rhyme": 7, "meaning": 8, "heard": "Реальные услышанные фразы или пометка о тишине" },
+  "roast": "Короткий смешной итог-прожарка (2-3 предложения) с отсылкой к реальным фразам игроков",
+  "p1": { "temp": -42, "flow": 8, "rhyme": 7, "meaning": 8, "heard": "Реальные услышанные фразы" },
   "p2": { "temp": -25, "flow": 6, "rhyme": 7, "meaning": 6, "heard": "Реальные услышанные фразы или строки бота" }
 }`;
       parts.push({ text: rules });
@@ -1788,10 +2443,17 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         parts.push({ inlineData: { mimeType: 'audio/wav', data: await blobToBase64(r2.blob) } });
       }
 
-      const j = await callGemini(parts, true);
-      const normPlayer = (obj, name, silent, isAi) => {
+      const j = await callGemini(parts, {
+        expectJson: true,
+        timeoutMs: 28000,
+        onProgress: onStatus,
+        signal: activeJudgeAbort.signal,
+        maxModels: 3
+      });
+
+      const norm = (obj, name, silent, isAi, words) => {
         if (silent && !isAi) {
-          return { name, temp: 30, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не обнаружен в записи' };
+          return { name, temp: 30, flow: 0, rhyme: 0, meaning: 0, words, heard: '🔇 Тишина — голос не обнаружен в записи' };
         }
         return {
           name,
@@ -1799,12 +2461,13 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
           flow: clampInt(obj?.flow, 0, 10, 5),
           rhyme: clampInt(obj?.rhyme, 0, 10, 5),
           meaning: clampInt(obj?.meaning, 0, 10, 5),
+          words,
           heard: String(obj?.heard || (isAi ? aiLinesAll.join(' / ') : 'Голос обработан'))
         };
       };
 
-      const p1Res = normPlayer(j.p1, p1Name, p1Silent, false);
-      const p2Res = normPlayer(j.p2, p2Name, p2Silent, state.gameMode === 'pve');
+      const p1Res = norm(j.p1, p1Name, p1Silent, false, p1Words);
+      const p2Res = norm(j.p2, p2Name, p2Silent, state.gameMode === 'pve', p2Words);
 
       let winner = j.winner;
       if (p1Silent && !p2Silent) winner = 'p2';
@@ -1813,41 +2476,42 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         winner = p1Res.temp < p2Res.temp ? 'p1' : (p2Res.temp < p1Res.temp ? 'p2' : 'draw');
       }
 
-      const bestTemp = Math.min(p1Res.temp, p2Res.temp);
-      const winnerTitle = winner === 'p1' ? `🏆 ПОБЕДИЛ ${p1Name}` : (winner === 'p2' ? `🏆 ПОБЕДИЛ ${p2Name}` : '🤝 НИЧЬЯ');
-
       return {
         winner,
-        winnerTitle,
-        coldTemp: bestTemp,
+        winnerTitle: winner === 'p1' ? `🏆 ПОБЕДИЛ ${p1Name}` : (winner === 'p2' ? `🏆 ПОБЕДИЛ ${p2Name}` : '🤝 НИЧЬЯ'),
+        coldTemp: Math.min(p1Res.temp, p2Res.temp),
         roast: String(j.roast || 'Жаркий баттл с ледяными панчами!'),
         note: state.lastModelUsed ? `🤖 Судья: ${state.lastModelUsed}` : '',
         p1: p1Res,
         p2: p2Res
       };
     } catch (err) {
-      console.error('Judge error:', err);
-      const fb = buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
-      fb.note = `⚠️ Ошибка связи с Gemini API (${err.message}). Проверь кнопку «🧪 Проверить API» в меню ключа.`;
+      const fb = buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, p1Words, p2Words, aiLinesAll);
+      fb.note = err.name === 'UserAbort'
+        ? '⏹ Оценка ИИ пропущена — показаны ваши записи голоса.'
+        : `⚠️ Ошибка Gemini API (${err.message}). Проверь VPN, ключ и кнопку «🧪 Проверить API».`;
       return fb;
+    } finally {
+      activeJudgeAbort = null;
     }
   }
 
-  function buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll) {
-    const scoreFromAudio = (rec, silent) => {
-      if (silent) return { temp: 30, flow: 0, rhyme: 0, meaning: 0, heard: '🔇 Тишина — голос не записался' };
+  function buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, p1Words, p2Words, aiLinesAll) {
+    const scoreFromAudio = (rec, silent, words) => {
+      if (silent) return { temp: 30, flow: 0, rhyme: 0, meaning: 0, words, heard: '🔇 Тишина — голос не записался' };
       const ratio = Math.min(1, rec.speechSec / Math.max(1, rec.durationSec * 0.7));
       const pts = Math.max(3, Math.round(ratio * 9));
       return {
         temp: Math.round(15 - pts * 7),
         flow: pts, rhyme: pts, meaning: pts,
-        heard: `🎙️ Записано ${rec.speechSec.toFixed(1)} сек речи (для детальной расшифровки включи ИИ-судью и вставь рабочий API-ключ)`
+        words,
+        heard: `🎙️ Записано ${rec.speechSec.toFixed(1)} сек речи (оценка без ИИ — по активности голоса)`
       };
     };
-    const p1 = { name: p1Name, ...scoreFromAudio(r1, p1Silent) };
+    const p1 = { name: p1Name, ...scoreFromAudio(r1, p1Silent, p1Words) };
     const p2 = state.gameMode === 'pve'
-      ? { name: p2Name, temp: -28, flow: 7, rhyme: 8, meaning: 7, heard: aiLinesAll.join(' / ') }
-      : { name: p2Name, ...scoreFromAudio(r2, p2Silent) };
+      ? { name: p2Name, temp: -28, flow: 7, rhyme: 8, meaning: 7, words: p2Words, heard: aiLinesAll.join(' / ') }
+      : { name: p2Name, ...scoreFromAudio(r2, p2Silent, p2Words) };
 
     const winner = p1.temp < p2.temp ? 'p1' : (p2.temp < p1.temp ? 'p2' : 'draw');
     return {
@@ -1855,8 +2519,8 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       winnerTitle: winner === 'p1' ? `🏆 ПОБЕДИЛ ${p1Name}` : (winner === 'p2' ? `🏆 ПОБЕДИЛ ${p2Name}` : '🤝 НИЧЬЯ'),
       coldTemp: Math.min(p1.temp, p2.temp),
       roast: getApiKey()
-        ? 'Оценка рассчитана по активности голоса. Послушай записи ниже и выбери победителя!'
-        : '🔑 API-ключ не добавлен — оценка показана по громкости микрофона. Нажми «🔑 API Ключ» вверху, чтобы включить полноценного ИИ-судью Gemini.',
+        ? 'Оценка рассчитана по активности голоса. Послушай записи ниже и при желании выбери победителя вручную!'
+        : '🔑 API-ключ не добавлен — оценка показана по громкости микрофона. Нажми «🔑 API» вверху, чтобы включить ИИ-судью Gemini.',
       note: '',
       p1, p2
     };
@@ -1864,55 +2528,118 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
   function clampInt(val, min, max, def) {
     const n = parseInt(val, 10);
-    if (Number.isNaN(n)) return def;
-    return Math.max(min, Math.min(max, n));
+    return Number.isNaN(n) ? def : Math.max(min, Math.min(max, n));
+  }
+
+  /* ==================== WAKE LOCK ==================== */
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      releaseWakeLock();
+      wakeLockRef = await navigator.wakeLock.request('screen');
+    } catch (_) {}
+  }
+  function releaseWakeLock() {
+    try { if (wakeLockRef) { wakeLockRef.release(); wakeLockRef = null; } } catch (_) {}
   }
 
   /* ==================== BATTLE LOOP ==================== */
   let waveAnimId = null;
 
-  async function startBattle() {
+  function revokeOldRecordings() {
+    [1, 2].forEach(p => {
+      if (state.recordings[p]?.url) {
+        try { URL.revokeObjectURL(state.recordings[p].url); } catch (_) {}
+      }
+      state.recordings[p] = null;
+    });
+  }
+
+  function resolveFirstPlayer(isRematch = false) {
+    if (isRematch) {
+      state.firstPlayer = state.firstPlayer === 1 ? 2 : 1;
+      return state.firstPlayer;
+    }
+    if (state.starterChoice === 'random') {
+      state.firstPlayer = Math.random() < 0.5 ? 1 : 2;
+    } else {
+      state.firstPlayer = Number(state.starterChoice) === 2 ? 2 : 1;
+    }
+    return state.firstPlayer;
+  }
+
+  function renderWordQueue(words, activeIdx) {
+    const wrap = document.getElementById('wordQueue');
+    wrap.innerHTML = '';
+    words.forEach((w, idx) => {
+      const span = document.createElement('span');
+      span.className = 'wq-pill' + (idx < activeIdx ? ' done' : (idx === activeIdx ? ' current' : ''));
+      span.textContent = `${idx + 1}. ${w}`;
+      wrap.appendChild(span);
+    });
+  }
+
+  async function startBattle(isRematch = false) {
     if (state.running) return;
     syncInputsToState();
+    savePrefs();
+
+    beatEngine.ensureCtx();
     beatEngine.stop();
+    document.getElementById('btnPreviewBeat').textContent = '🔊 Слушать бит';
     stopMicPreview();
     stopParticles();
+    revokeOldRecordings();
+    acquireWakeLock();
 
     state.running = true;
     state.abortRequested = false;
-    state.recordings = { 1: null, 2: null };
+    state.skipWordGenRequested = false;
+    const starter = resolveFirstPlayer(isRematch);
 
     showScreen('screenArena');
+    document.getElementById('wordQueue').innerHTML = '';
     const overlay = document.getElementById('countdownOverlay');
     const cNum = document.getElementById('countdownNum');
     const cSub = document.getElementById('countdownSub');
+    const skipBtn = document.getElementById('btnSkipWordGen');
     overlay.classList.add('show');
     cNum.textContent = '❄️';
-    cSub.textContent = getApiKey() ? 'Генерируем свежие рифмы...' : 'Подбираем слова...';
+    cSub.textContent = getApiKey() ? 'Подбираем свежие рифмы через Gemini…' : 'Подбираем слова из локальной базы…';
+    skipBtn.style.display = getApiKey() ? 'inline-flex' : 'none';
 
     let micReady = false;
     try {
       await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
       micReady = true;
-    } catch (e) {
-      console.warn('Mic open failed:', e);
-      cSub.textContent = '⚠️ Микрофон недоступен — идём без записи голоса';
-      await sleep(900);
+    } catch (_) {
+      cSub.textContent = '⚠️ Микрофон недоступен — запускаем без записи голоса';
+      await sleep(800);
     }
 
-    state.turnsPlan = await generateBattlePlan();
+    const genRes = await generateBattlePlan((st) => {
+      if (!state.abortRequested) cSub.textContent = st;
+    });
+    skipBtn.style.display = 'none';
     if (state.abortRequested) return cleanupAbort();
 
+    state.turnsPlan = genRes.plan;
+    document.getElementById('arenaSourceBadge').textContent = genRes.sourceLabel;
     document.getElementById('arenaBpmBadge').textContent = `${state.bpm} BPM`;
     document.getElementById('rngBeatVol').value = Math.round(state.beatVolume * 100);
     beatEngine.setVolume(state.beatVolume);
     startWaveLoop();
 
+    const firstLabel = getPlayerName(starter);
+    const starterTag = (!isRematch && state.starterChoice === 'random')
+      ? `Жребий выпал: ${firstLabel}`
+      : `Первым начинает: ${firstLabel}`;
+
     const steps = ['3', '2', '1', 'ЧИТАЙ! 🔥'];
     for (let i = 0; i < steps.length; i++) {
       if (state.abortRequested) return cleanupAbort();
       cNum.textContent = steps[i];
-      cSub.textContent = i < 3 ? `Первый ход: ${getPlayerName(state.turnsPlan[0].player)}` : 'ПОГНАЛИ!';
+      cSub.textContent = i < 3 ? starterTag : 'ПОГНАЛИ!';
       beatEngine.playCountdownBeep(i === 3);
       await sleep(i === 3 ? 420 : 620);
     }
@@ -1921,9 +2648,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
     const beatDur = 60 / state.bpm;
     const barDur = beatDur * 4;
-    const startAudioTime = beatEngine.start(state.bpm);
-
-    let cursorTime = startAudioTime;
+    let cursorTime = beatEngine.start(state.bpm);
 
     const playerChunks = { 1: [], 2: [] };
     const playerStats = {
@@ -1945,6 +2670,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         document.getElementById('aiKaraoke').classList.remove('show');
         document.getElementById('targetWord').textContent = turn.words[0] || '...';
         document.getElementById('wordLabel').textContent = 'СЛЕДУЮЩЕЕ СЛОВО:';
+        renderWordQueue(turn.words, -1);
         await runBarsVisual(cursorTime, 1, beatDur, () => {});
         cursorTime += barDur;
         if (state.abortRequested) return cleanupAbort();
@@ -1955,7 +2681,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       setStageMode(turn.player === 1 ? 'p1' : 'p2',
         isHuman ? `🎤 ХОДИТ: ${pName}` : `🤖 ЧИТАЕТ БОТ: ${pName}`,
         `Схема ${state.scheme} • ${state.barsPerTurn} тактов`);
-
       document.getElementById('wordLabel').textContent = isHuman ? 'РИФМУЙ НА 4-Й УДАР:' : 'КУПЛЕТ БОТА:';
 
       if (isHuman && micReady) {
@@ -1968,8 +2693,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       }
 
       const karaokeEl = document.getElementById('aiKaraoke');
-      if (turn.isAi) karaokeEl.classList.add('show');
-      else karaokeEl.classList.remove('show');
+      karaokeEl.classList.toggle('show', turn.isAi);
 
       let lastSpokenBar = -1;
       await runBarsVisual(cursorTime, turn.words.length, beatDur, (barIdx, beatIdx) => {
@@ -1978,9 +2702,9 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         const nextW = turn.words[barIdx + 1] || (tIdx + 1 < state.turnsPlan.length ? 'Смена хода' : 'Финал!');
         const twEl = document.getElementById('targetWord');
         twEl.textContent = curW;
-        if (beatIdx === 3) twEl.classList.add('flash');
-        else twEl.classList.remove('flash');
+        twEl.classList.toggle('flash', beatIdx === 3);
         document.getElementById('nextWordPreview').innerHTML = `Дальше: <strong>${escapeHtml(nextW)}</strong>`;
+        renderWordQueue(turn.words, barIdx);
 
         if (turn.isAi && barIdx !== lastSpokenBar) {
           lastSpokenBar = barIdx;
@@ -2026,13 +2750,17 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     beatEngine.stop();
     wavRec.close();
     stopWaveLoop();
+    releaseWakeLock();
     state.running = false;
 
     showScreen('screenVerdict');
     document.getElementById('verdictLoading').style.display = 'block';
     document.getElementById('verdictContent').style.display = 'none';
+    document.getElementById('verdictLoadingStatus').textContent = 'Отправляем реальный WAV-звук в Gemini…';
 
-    const verdict = await evaluateBattle();
+    const verdict = await evaluateBattle((msg) => {
+      document.getElementById('verdictLoadingStatus').textContent = msg;
+    });
     renderVerdict(verdict);
   }
 
@@ -2040,7 +2768,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     return new Promise((resolve) => {
       const totalBeats = numBars * 4;
       const ball = document.getElementById('beatBall');
-      const cells = [0,1,2,3].map(i => document.getElementById('beat' + i));
+      const cells = [0, 1, 2, 3].map(i => document.getElementById('beat' + i));
       let lastBeat = -1;
 
       function frame() {
@@ -2066,7 +2794,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
           const nextBeatInBar = (beatInBar + 1) % 4;
           const toX = beatInBar === 3 ? 87.5 : (12.5 + nextBeatInBar * 25);
           const x = beatInBar === 3 ? (87.5 - frac * 75) : (fromX + (toX - fromX) * frac);
-          const arcY = Math.sin(frac * Math.PI) * 18;
+          const arcY = Math.sin(frac * Math.PI) * 20;
           ball.style.left = `${x}%`;
           ball.style.transform = `translateY(${-arcY}px)`;
 
@@ -2093,23 +2821,27 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   }
 
   function cleanupAbort() {
+    if (activeWordGenAbort) { activeWordGenAbort.abort(); activeWordGenAbort = null; }
+    if (activeJudgeAbort) { activeJudgeAbort.abort(); activeJudgeAbort = null; }
     beatEngine.stop();
     wavRec.close();
     stopWaveLoop();
+    releaseWakeLock();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     state.running = false;
     document.getElementById('countdownOverlay').classList.remove('show');
+    document.getElementById('btnSkipWordGen').style.display = 'none';
     showScreen('screenSetup');
   }
 
   function speakLine(text, bpm) {
     if (!('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ru-RU';
       u.rate = bpm >= 125 ? 1.32 : (bpm >= 95 ? 1.15 : 1.0);
-      u.pitch = 0.9;
+      u.pitch = 0.92;
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
@@ -2118,11 +2850,11 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     const canvas = document.getElementById('waveCanvas');
     const ctx = canvas.getContext('2d');
     function draw() {
-      ctx.fillStyle = '#080d1e';
+      ctx.fillStyle = '#070b1a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       const data = wavRec.getWave();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = wavRec.recording ? '#00f0ff' : '#3a4f8a';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = wavRec.recording ? '#00e5ff' : '#3a4f8a';
       ctx.beginPath();
       const slice = canvas.width / data.length;
       for (let i = 0; i < data.length; i++) {
@@ -2146,6 +2878,8 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     document.getElementById('verdictLoading').style.display = 'none';
     document.getElementById('verdictContent').style.display = 'block';
 
+    state.currentVerdictPlayers = { p1: v.p1.name, p2: v.p2.name };
+
     document.getElementById('verdictWinner').textContent = v.winnerTitle;
     const tb = document.getElementById('verdictTempBadge');
     tb.textContent = `${v.coldTemp <= 0 ? '🥶' : '🔥'} ${v.coldTemp > 0 ? '+' : ''}${v.coldTemp}°C`;
@@ -2163,31 +2897,37 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       card.className = 'card';
       const tempCls = p.temp <= 0 ? 'temp-cold' : 'temp-warm';
       const statsHtml = rec
-        ? `<div class="audio-stats">📊 Пик: ${(rec.peak*100).toFixed(0)}% • Активная речь: ${rec.speechSec.toFixed(1)}с / ${rec.durationSec.toFixed(1)}с</div>
+        ? `<div class="audio-stats">📊 Пик: ${(rec.peak*100).toFixed(0)}% • Речь: ${rec.speechSec.toFixed(1)}с / ${rec.durationSec.toFixed(1)}с</div>
            <audio controls src="${rec.url}"></audio>`
         : (state.gameMode === 'pve' && num === 2
-            ? `<div class="audio-stats">🤖 Куплет ИИ-персонажа</div>`
-            : `<div class="audio-stats">🔇 Аудиодорожка не записана</div>`);
+            ? '<div class="audio-stats">🤖 Куплет ИИ-персонажа</div>'
+            : '<div class="audio-stats">🔇 Аудиодорожка не записана</div>');
+      const wordsHtml = (Array.isArray(p.words) && p.words.length)
+        ? `<div class="verdict-words">${p.words.map(w => `<span class="vw-tag">${escapeHtml(w)}</span>`).join('')}</div>`
+        : '';
 
       card.innerHTML = `
-        <h3>
-          <span>${escapeHtml(p.name)}</span>
-          <span class="temp-badge ${tempCls}" style="font-size:0.9rem;margin:0;padding:3px 10px;">${p.temp > 0 ? '+' : ''}${p.temp}°C</span>
-        </h3>
+        <div class="card-head">
+          <h3 style="color:${num === 1 ? 'var(--cyan)' : '#ff69ad'};">${escapeHtml(p.name)}</h3>
+          <span class="temp-badge ${tempCls}" style="font-size:0.88rem;margin:0;padding:3px 10px;">${p.temp > 0 ? '+' : ''}${p.temp}°C</span>
+        </div>
         ${scoreBarHtml('🎵 Флоу / Бит', p.flow)}
         ${scoreBarHtml('🔗 Рифма', p.rhyme)}
         ${scoreBarHtml('💥 Смысл / Панчи', p.meaning)}
         <div class="heard-box"><strong>👂 Что реально услышал судья:</strong><br>${escapeHtml(p.heard)}</div>
+        ${wordsHtml}
         ${statsHtml}
       `;
       cardsEl.appendChild(card);
     });
 
-    document.getElementById('btnPickP1').textContent = `🏆 Отдать победу: ${v.p1.name}`;
-    document.getElementById('btnPickP2').textContent = `🏆 Отдать победу: ${v.p2.name}`;
+    document.getElementById('btnPickP1').textContent = `🏆 Победа: ${v.p1.name}`;
+    document.getElementById('btnPickP2').textContent = `🏆 Победа: ${v.p2.name}`;
 
-    if (v.winner === 'p1') state.sessionWins.p1++;
-    else if (v.winner === 'p2') state.sessionWins.p2++;
+    state.lastAwardedWinner = null;
+    if (v.winner === 'p1') { state.sessionWins.p1++; state.lastAwardedWinner = 'p1'; }
+    else if (v.winner === 'p2') { state.sessionWins.p2++; state.lastAwardedWinner = 'p2'; }
+    highlightWinnerOverride(state.lastAwardedWinner);
     updateScorePill();
 
     state.hof.unshift({
@@ -2198,15 +2938,35 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       p1: v.p1.name,
       p2: v.p2.name
     });
-    saveStorage();
+    saveHofAndScore();
 
-    if (v.coldTemp <= 0) {
-      beatEngine.playSfx('freeze');
-      startParticles('ice');
-    } else {
-      beatEngine.playSfx('crowd');
-      startParticles('spark');
+    if (v.coldTemp <= 0) { beatEngine.playSfx('freeze'); startParticles('ice'); }
+    else { beatEngine.playSfx('crowd'); startParticles('spark'); }
+  }
+
+  function applyWinnerOverride(target) {
+    if (state.lastAwardedWinner === target) {
+      showToast('Этот участник уже отмечен победителем');
+      return;
     }
+    if (state.lastAwardedWinner === 'p1' && state.sessionWins.p1 > 0) state.sessionWins.p1--;
+    if (state.lastAwardedWinner === 'p2' && state.sessionWins.p2 > 0) state.sessionWins.p2--;
+    if (target === 'p1') state.sessionWins.p1++;
+    if (target === 'p2') state.sessionWins.p2++;
+    state.lastAwardedWinner = target;
+
+    const wName = target === 'p1' ? state.currentVerdictPlayers.p1 : state.currentVerdictPlayers.p2;
+    document.getElementById('verdictWinner').textContent = `🏆 ПОБЕДИЛ ${wName}`;
+    highlightWinnerOverride(target);
+    updateScorePill();
+    saveHofAndScore();
+    beatEngine.playSfx('crowd');
+    showToast(`Победа отдана: ${wName}`);
+  }
+
+  function highlightWinnerOverride(w) {
+    document.getElementById('btnPickP1').classList.toggle('active', w === 'p1');
+    document.getElementById('btnPickP2').classList.toggle('active-pink', w === 'p2');
   }
 
   function scoreBarHtml(label, val) {
@@ -2224,11 +2984,11 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const items = Array.from({ length: 55 }, () => ({
+    const items = Array.from({ length: 50 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height - canvas.height,
       r: 2 + Math.random() * 4,
-      vy: 1.5 + Math.random() * 3.2,
+      vy: 1.5 + Math.random() * 3,
       vx: (Math.random() - 0.5) * 1.4,
       alpha: 0.4 + Math.random() * 0.6
     }));
@@ -2241,7 +3001,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         p.y += p.vy;
         if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
         ctx.globalAlpha = p.alpha * (frames > 220 ? Math.max(0, 1 - (frames - 220) / 80) : 1);
-        ctx.fillStyle = kind === 'ice' ? '#7df9ff' : '#ff9e00';
+        ctx.fillStyle = kind === 'ice' ? '#72f8ff' : '#ffaa00';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -2254,11 +3014,10 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   }
   function stopParticles() {
     if (particleAnim) { cancelAnimationFrame(particleAnim); particleAnim = null; }
-    const canvas = document.getElementById('particleCanvas');
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('particleCanvas').getContext('2d').clearRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
-  /* ==================== MIC DIAGNOSTICS & TEST ==================== */
+  /* ==================== MIC DIAGNOSTICS ==================== */
   let micPreviewTimer = null;
 
   async function refreshMicList() {
@@ -2287,32 +3046,23 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
   async function toggleMicPreview() {
     const btn = document.getElementById('btnTestMic');
-    if (micPreviewTimer) {
-      stopMicPreview();
-      return;
-    }
+    if (micPreviewTimer) { stopMicPreview(); return; }
     syncInputsToState();
     try {
       await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
       await refreshMicList();
-      btn.textContent = '⏹ Остановить тест';
+      btn.textContent = '⏹ Стоп тест';
       btn.classList.add('active');
-      showDiag('ok', '🎙️ Микрофон активен! Скажи пару слов — полоска должна прыгать.');
+      showDiag('ok', '🎙️ Микрофон активен! Скажи пару слов — полоска должна двигаться.');
       let zeroFrames = 0;
       micPreviewTimer = setInterval(() => {
         const pct = Math.min(100, Math.round(wavRec.currentPeak * 140));
         document.getElementById('setupMeter').style.width = pct + '%';
         document.getElementById('micLevelText').textContent = `Уровень: ${pct}% (RMS ${wavRec.currentRms.toFixed(3)})`;
         const clipEl = document.getElementById('micClipText');
-        if (wavRec.currentPeak > 0.92) {
-          clipEl.textContent = '⚠️ ПЕРЕГРУЗ';
-          clipEl.style.color = '#ff4d6d';
-        } else if (wavRec.currentRms > 0.14) {
-          clipEl.textContent = '🔊 Шумно (включи Режим ТВ)';
-          clipEl.style.color = '#ffd166';
-        } else {
-          clipEl.textContent = '';
-        }
+        if (wavRec.currentPeak > 0.92) { clipEl.textContent = '⚠️ ПЕРЕГРУЗ'; clipEl.style.color = '#ff4d6d'; }
+        else if (wavRec.currentRms > 0.14) { clipEl.textContent = '🔊 Шумно (включи Режим ТВ)'; clipEl.style.color = '#ffcf56'; }
+        else clipEl.textContent = '';
         if (wavRec.currentPeak === 0) zeroFrames++;
         else zeroFrames = 0;
         if (zeroFrames > 35) {
@@ -2320,7 +3070,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         }
       }, 60);
     } catch (e) {
-      showDiag('err', `❌ Ошибка доступа к микрофону: ${escapeHtml(e.message)}`);
+      showDiag('err', `❌ Ошибка микрофона: ${escapeHtml(e.message)}`);
     }
   }
 
@@ -2328,7 +3078,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     if (micPreviewTimer) { clearInterval(micPreviewTimer); micPreviewTimer = null; }
     wavRec.close();
     const btn = document.getElementById('btnTestMic');
-    btn.textContent = '🎙️ Проверить микрофон';
+    btn.textContent = '🎙️ Тест уровня';
     btn.classList.remove('active');
     document.getElementById('setupMeter').style.width = '0%';
   }
@@ -2356,21 +3106,19 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       const res = wavRec.stopCapture();
       wavRec.close();
       document.getElementById('setupMeter').style.width = '0%';
-
       const player = document.getElementById('testAudioPlayer');
       player.src = res.url;
       document.getElementById('testAudioWrap').style.display = 'block';
-
       if (res.peak < 0.012) {
-        showDiag('err', `❌ Записалась тишина (пик ${(res.peak*100).toFixed(1)}%). Проверь разрешения микрофона в Chrome, отключи/переподключи Bluetooth или переключи «Сырой звук».`);
+        showDiag('err', `❌ Записалась тишина (пик ${(res.peak*100).toFixed(1)}%). Проверь разрешения микрофона, Bluetooth или тумблер «Сырой звук».`);
       } else {
-        showDiag('ok', `✅ Отлично! Голос записан (пик ${(res.peak*100).toFixed(0)}%, речь ${res.speechSec.toFixed(1)}с). Нажми ▶️ ниже, чтобы послушать.`);
+        showDiag('ok', `✅ Голос записан! Пик ${(res.peak*100).toFixed(0)}%, речь ${res.speechSec.toFixed(1)}с — нажми ▶️ ниже.`);
       }
     } catch (e) {
       showDiag('err', `❌ Не удалось записать: ${escapeHtml(e.message)}`);
     } finally {
       btn.disabled = false;
-      btn.textContent = '🔴 Тест записи (3 сек)';
+      btn.textContent = '🔴 Запись 3 сек';
     }
   }
 
@@ -2378,6 +3126,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
     document.getElementById(id).classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function getPlayerName(num) {
@@ -2385,9 +3134,23 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     return state.gameMode === 'pve' ? getActiveAiChar().name : state.p2Name;
   }
 
+  function updateStarterButtons() {
+    document.getElementById('btnStartP1').textContent = getPlayerName(1);
+    document.getElementById('btnStartP2').textContent = getPlayerName(2);
+    document.querySelectorAll('#segStarter button').forEach(btn => {
+      btn.classList.remove('active', 'active-pink', 'active-gold');
+      if (btn.dataset.val === state.starterChoice) {
+        if (state.starterChoice === '1') btn.classList.add('active');
+        else if (state.starterChoice === '2') btn.classList.add('active-pink');
+        else btn.classList.add('active-gold');
+      }
+    });
+  }
+
   function updateScorePill() {
     document.getElementById('sessionScore').textContent =
       `${getPlayerName(1)} ${state.sessionWins.p1} : ${state.sessionWins.p2} ${getPlayerName(2)}`;
+    updateStarterButtons();
   }
 
   function syncInputsToState() {
@@ -2401,6 +3164,36 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     updateScorePill();
   }
 
+  function applyPrefsToDom() {
+    document.getElementById('inpP1').value = state.p1Name;
+    document.getElementById('inpP2').value = state.p2Name;
+    document.getElementById('chkAiVoice').checked = !!state.aiVoice;
+    document.getElementById('chkJudge').checked = !!state.useJudge;
+    document.getElementById('chkTvAudio').checked = !!state.tvAudioMode;
+    document.getElementById('chkRawAudio').checked = !!state.rawAudio;
+    document.getElementById('rngBeatVol').value = Math.round((state.beatVolume ?? 0.75) * 100);
+    document.getElementById('selModelOverride').value = state.modelOverride || 'auto';
+    document.getElementById('inpCustomModel').value = state.customModel || '';
+    document.getElementById('inpCustomModel').style.display = state.modelOverride === 'custom' ? 'block' : 'none';
+
+    const syncSeg = (id, val) => {
+      document.querySelectorAll(`#${id} button`).forEach(btn => {
+        btn.classList.toggle('active', String(btn.dataset.val) === String(val));
+      });
+    };
+    syncSeg('segGameMode', state.gameMode);
+    syncSeg('segBpm', state.bpm);
+    syncSeg('segBars', state.barsPerTurn);
+    syncSeg('segRounds', state.rounds);
+    syncSeg('segScheme', state.scheme);
+    syncSeg('segWordMode', state.wordMode);
+    syncSeg('segCensor', state.censorMode);
+
+    document.getElementById('pvePanel').style.display = state.gameMode === 'pve' ? 'block' : 'none';
+    document.getElementById('p2InputWrap').style.display = state.gameMode === 'pve' ? 'none' : 'block';
+    updateScorePill();
+  }
+
   function bindSegmented(id, prop, isNum = false, onChange = null) {
     const wrap = document.getElementById(id);
     wrap.querySelectorAll('button').forEach(btn => {
@@ -2408,6 +3201,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         wrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state[prop] = isNum ? Number(btn.dataset.val) : btn.dataset.val;
+        savePrefs();
         if (onChange) onChange(state[prop]);
       });
     });
@@ -2426,10 +3220,12 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         grid.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('customAiWrap').style.display = c.id === 'custom' ? 'block' : 'none';
+        savePrefs();
         updateScorePill();
       });
       grid.appendChild(btn);
     });
+    document.getElementById('customAiWrap').style.display = state.aiCharId === 'custom' ? 'block' : 'none';
   }
 
   function renderHof() {
@@ -2444,11 +3240,11 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         <strong style="color:var(--cyan);">❄️ РЕКОРД ХОЛОДА: ${coldest.temp > 0 ? '+' : ''}${coldest.temp}°C</strong><br>
         ${escapeHtml(coldest.winner)} (${escapeHtml(coldest.p1)} vs ${escapeHtml(coldest.p2)})
       </div>
-      ${state.hof.slice(0, 12).map(item => `
+      ${state.hof.slice(0, 15).map(item => `
         <div class="hof-item">
-          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
             <strong>${escapeHtml(item.winner)}</strong>
-            <span style="color:var(--gold);">${item.temp > 0 ? '+' : ''}${item.temp}°C • ${item.date}</span>
+            <span style="color:var(--gold);white-space:nowrap;">${item.temp > 0 ? '+' : ''}${item.temp}°C • ${item.date}</span>
           </div>
           <div style="color:var(--muted);font-size:0.78rem;">${escapeHtml(item.roast)}</div>
         </div>
@@ -2458,17 +3254,21 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
   function randomizeAll() {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const setSeg = (id, val) => {
+    const clickSeg = (id, val) => {
       const btn = document.querySelector(`#${id} button[data-val="${val}"]`);
       if (btn) btn.click();
     };
-    setSeg('segBpm', pick([85, 95, 125, 140]));
-    setSeg('segBars', pick([4, 8, 12]));
-    setSeg('segRounds', pick([1, 2, 3]));
-    setSeg('segScheme', pick(['AABB', 'AAAA']));
-    setSeg('segWordMode', pick(['story', 'chaos']));
-    setSeg('segCensor', pick(['safe', 'hard']));
+    clickSeg('segBpm', pick([85, 95, 125, 140]));
+    clickSeg('segBars', pick([4, 8, 12]));
+    clickSeg('segRounds', pick([1, 2, 3]));
+    clickSeg('segScheme', pick(['AABB', 'AAAA']));
+    clickSeg('segWordMode', pick(['story', 'chaos']));
+    clickSeg('segCensor', pick(['safe', 'hard']));
+    state.starterChoice = 'random';
+    updateStarterButtons();
+    savePrefs();
     beatEngine.playSfx('freeze');
+    showToast('🎲 Полный рандом выбран! (включая первого игрока)');
   }
 
   function escapeHtml(str) {
@@ -2479,11 +3279,11 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       .replace(/"/g, '&quot;');
   }
 
-  /* ==================== INIT EVENTS ==================== */
+  /* ==================== INIT & EVENTS ==================== */
   loadStorage();
   renderAiChars();
-  updateApiDot();
-  updateScorePill();
+  applyPrefsToDom();
+  updateApiStatusUi();
 
   bindSegmented('segGameMode', 'gameMode', false, (val) => {
     document.getElementById('pvePanel').style.display = val === 'pve' ? 'block' : 'none';
@@ -2499,9 +3299,20 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   bindSegmented('segWordMode', 'wordMode', false);
   bindSegmented('segCensor', 'censorMode', false);
 
-  document.getElementById('inpP1').addEventListener('input', syncInputsToState);
-  document.getElementById('inpP2').addEventListener('input', syncInputsToState);
-  document.getElementById('inpCustomAiName').addEventListener('input', updateScorePill);
+  document.querySelectorAll('#segStarter button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.starterChoice = btn.dataset.val;
+      updateStarterButtons();
+      savePrefs();
+    });
+  });
+
+  ['inpP1', 'inpP2', 'inpCustomAiName'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { syncInputsToState(); savePrefs(); });
+  });
+  ['chkAiVoice', 'chkJudge', 'chkTvAudio', 'chkRawAudio'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => { syncInputsToState(); savePrefs(); });
+  });
 
   document.getElementById('btnRandomAll').addEventListener('click', randomizeAll);
 
@@ -2509,12 +3320,12 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     const btn = document.getElementById('btnPreviewBeat');
     if (beatEngine.running) {
       beatEngine.stop();
-      btn.textContent = '🔊 Прослушать бит';
+      btn.textContent = '🔊 Слушать бит';
     } else {
       beatEngine.setDuck(false);
       beatEngine.setVolume(state.beatVolume);
       beatEngine.start(state.bpm);
-      btn.textContent = '⏹ Остановить бит';
+      btn.textContent = '⏹ Стоп бит';
     }
   });
 
@@ -2522,15 +3333,23 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   document.getElementById('btnTestMic').addEventListener('click', toggleMicPreview);
   document.getElementById('btnTestRec').addEventListener('click', run3SecTestRecord);
 
-  document.getElementById('btnStartBattle').addEventListener('click', startBattle);
+  document.getElementById('btnStartBattle').addEventListener('click', () => startBattle(false));
   document.getElementById('btnAbortBattle').addEventListener('click', () => {
     state.abortRequested = true;
     cleanupAbort();
+  });
+  document.getElementById('btnSkipWordGen').addEventListener('click', () => {
+    state.skipWordGenRequested = true;
+    if (activeWordGenAbort) activeWordGenAbort.abort();
+  });
+  document.getElementById('btnCancelJudge').addEventListener('click', () => {
+    if (activeJudgeAbort) activeJudgeAbort.abort();
   });
 
   document.getElementById('rngBeatVol').addEventListener('input', (e) => {
     state.beatVolume = Number(e.target.value) / 100;
     beatEngine.setVolume(state.beatVolume);
+    savePrefs();
   });
 
   document.querySelectorAll('.sfx-bar button').forEach(btn => {
@@ -2544,22 +3363,9 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     else if (e.key === '4') beatEngine.playSfx('drop');
   });
 
-  document.getElementById('btnPickP1').addEventListener('click', () => {
-    state.sessionWins.p1++;
-    updateScorePill(); saveStorage();
-    document.getElementById('verdictWinner').textContent = `🏆 ПОБЕДИЛ ${getPlayerName(1)}`;
-    beatEngine.playSfx('crowd');
-  });
-  document.getElementById('btnPickP2').addEventListener('click', () => {
-    state.sessionWins.p2++;
-    updateScorePill(); saveStorage();
-    document.getElementById('verdictWinner').textContent = `🏆 ПОБЕДИЛ ${getPlayerName(2)}`;
-    beatEngine.playSfx('crowd');
-  });
-  document.getElementById('btnRematch').addEventListener('click', () => {
-    state.firstPlayer = state.firstPlayer === 1 ? 2 : 1;
-    startBattle();
-  });
+  document.getElementById('btnPickP1').addEventListener('click', () => applyWinnerOverride('p1'));
+  document.getElementById('btnPickP2').addEventListener('click', () => applyWinnerOverride('p2'));
+  document.getElementById('btnRematch').addEventListener('click', () => startBattle(true));
   document.getElementById('btnBackSetup').addEventListener('click', () => {
     stopParticles();
     showScreen('screenSetup');
@@ -2569,51 +3375,130 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     state.tvLayout = !state.tvLayout;
     document.body.classList.toggle('tv-mode', state.tvLayout);
     document.getElementById('btnTvMode').classList.toggle('active', state.tvLayout);
+    showToast(state.tvLayout ? '📺 ТВ-режим 16:9 включён' : '📱 Обычный режим включён');
   });
+
   document.getElementById('btnFullscreen').addEventListener('click', () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
+      document.documentElement.requestFullscreen?.().catch(() => showToast('Полноэкранный режим недоступен в этом окне'));
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
   });
 
-  // Modals
-  document.getElementById('btnApiModal').addEventListener('click', () => {
-    document.getElementById('inpApiKey').value = getApiKey();
+  // API Modal Logic
+  function openApiModal() {
+    const k = getApiKey();
+    const inp = document.getElementById('inpApiKey');
+    inp.value = k;
+    inp.type = 'password';
+    document.getElementById('btnToggleKeyVis').textContent = '👁 Показать';
+    updateKeyFormatHint(k);
     document.getElementById('apiDiagBox').className = 'diag-box';
+    document.getElementById('btnCancelApiTest').style.display = 'none';
     document.getElementById('modalApi').classList.add('open');
+  }
+
+  document.getElementById('btnApiModal').addEventListener('click', openApiModal);
+  document.getElementById('btnOpenApiFromStrip').addEventListener('click', openApiModal);
+
+  document.getElementById('inpApiKey').addEventListener('input', (e) => updateKeyFormatHint(e.target.value));
+  document.getElementById('btnToggleKeyVis').addEventListener('click', () => {
+    const inp = document.getElementById('inpApiKey');
+    const hidden = inp.type === 'password';
+    inp.type = hidden ? 'text' : 'password';
+    document.getElementById('btnToggleKeyVis').textContent = hidden ? '🙈 Скрыть' : '👁 Показать';
   });
-  document.getElementById('btnSaveApi').addEventListener('click', () => {
-    const val = document.getElementById('inpApiKey').value.trim();
-    localStorage.setItem('cra_gemini_api_key', val);
+
+  document.getElementById('selModelOverride').addEventListener('change', (e) => {
+    state.modelOverride = e.target.value;
+    document.getElementById('inpCustomModel').style.display = state.modelOverride === 'custom' ? 'block' : 'none';
     cachedModels = null;
-    updateApiDot();
-    document.getElementById('modalApi').classList.remove('open');
+    savePrefs();
+    updateApiStatusUi();
   });
+  document.getElementById('inpCustomModel').addEventListener('input', (e) => {
+    state.customModel = e.target.value;
+    cachedModels = null;
+    savePrefs();
+  });
+
+  document.getElementById('btnSaveApi').addEventListener('click', () => {
+    const clean = sanitizeApiKey(document.getElementById('inpApiKey').value);
+    document.getElementById('inpApiKey').value = clean;
+    if (clean) localStorage.setItem(API_KEY_STORAGE, clean);
+    else localStorage.removeItem(API_KEY_STORAGE);
+    cachedModels = null;
+    cachedForKey = '';
+    savePrefs();
+    updateApiStatusUi();
+    document.getElementById('modalApi').classList.remove('open');
+    showToast(clean ? '🔑 API-ключ сохранён!' : 'Ключ удалён');
+  });
+
   document.getElementById('btnTestApi').addEventListener('click', async () => {
-    const val = document.getElementById('inpApiKey').value.trim();
-    if (!val) {
-      showDiag('err', '❌ Сначала вставь API-ключ в поле выше.', 'apiDiagBox');
+    const clean = sanitizeApiKey(document.getElementById('inpApiKey').value);
+    document.getElementById('inpApiKey').value = clean;
+    if (!clean) {
+      showDiag('err', '❌ Сначала вставь API-ключ (формат AQ.) в поле выше.', 'apiDiagBox');
       return;
     }
-    localStorage.setItem('cra_gemini_api_key', val);
+    localStorage.setItem(API_KEY_STORAGE, clean);
     cachedModels = null;
-    updateApiDot();
-    showDiag('warn', '⏳ Проверяем ключ и ищем рабочую модель Gemini...', 'apiDiagBox');
+    cachedForKey = '';
+    updateKeyFormatHint(clean);
+
+    const btnTest = document.getElementById('btnTestApi');
+    const btnCancel = document.getElementById('btnCancelApiTest');
+    btnTest.disabled = true;
+    btnTest.textContent = '⏳ Проверка…';
+    btnCancel.style.display = 'inline-flex';
+    activeApiAbort = new AbortController();
+    showDiag('warn', '⏳ Шаг 1/2: Проверяем ключ и ищем рабочую модель… (таймаут ~12 сек на запрос)', 'apiDiagBox');
+
     try {
-      const reply = await callGemini([{ text: 'Ответь одним словом: ОК' }], false);
-      showDiag('ok', `✅ Работает! Подключена модель <strong>${escapeHtml(state.lastModelUsed)}</strong> (ответ: ${escapeHtml(String(reply).trim().slice(0, 20))})`, 'apiDiagBox');
+      const reply = await callGemini([{ text: 'Ответь одним словом: ОК' }], {
+        expectJson: false,
+        timeoutMs: 12000,
+        onProgress: (msg) => showDiag('warn', `⏳ ${escapeHtml(msg)}`, 'apiDiagBox'),
+        signal: activeApiAbort.signal,
+        maxModels: 4
+      });
+      showDiag('ok', `✅ Работает! Подключена модель <strong>${escapeHtml(state.lastModelUsed)}</strong><br>Ответ: ${escapeHtml(String(reply).trim().slice(0, 30))}`, 'apiDiagBox');
     } catch (e) {
-      showDiag('err', `❌ Ошибка API: ${escapeHtml(e.message)}`, 'apiDiagBox');
+      if (e.name === 'UserAbort') {
+        showDiag('warn', '⏹ Проверка остановлена.', 'apiDiagBox');
+      } else {
+        let extra = '';
+        if (clean.startsWith('AIza')) {
+          extra = '<br>💡 У тебя старый ключ <code>AIza</code> — создай новый <code>AQ.</code> в Google AI Studio.';
+        } else if (/Таймаут|Failed to fetch|NetworkError/i.test(e.message)) {
+          extra = '<br>💡 Проверь, что VPN включён и aistudio.google.com открывается в этом же браузере.';
+        }
+        showDiag('err', `❌ ${escapeHtml(e.message)}${extra}`, 'apiDiagBox');
+      }
+    } finally {
+      activeApiAbort = null;
+      btnTest.disabled = false;
+      btnTest.textContent = '🧪 Проверить API';
+      btnCancel.style.display = 'none';
     }
   });
+
+  document.getElementById('btnCancelApiTest').addEventListener('click', () => {
+    if (activeApiAbort) activeApiAbort.abort();
+  });
+
   document.getElementById('btnClearApi').addEventListener('click', () => {
-    localStorage.removeItem('cra_gemini_api_key');
+    localStorage.removeItem(API_KEY_STORAGE);
     cachedModels = null;
+    cachedForKey = '';
+    state.lastModelUsed = '';
     document.getElementById('inpApiKey').value = '';
-    updateApiDot();
+    updateKeyFormatHint('');
+    updateApiStatusUi();
     document.getElementById('apiDiagBox').className = 'diag-box';
+    showToast('Ключ удалён');
   });
 
   document.getElementById('btnHof').addEventListener('click', () => {
@@ -2623,19 +3508,25 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   document.getElementById('btnResetHof').addEventListener('click', () => {
     state.hof = [];
     state.sessionWins = { p1: 0, p2: 0 };
-    saveStorage();
+    saveHofAndScore();
     updateScorePill();
     renderHof();
+    showToast('История и счёт сброшены');
   });
 
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.getElementById(btn.dataset.close).classList.remove('open');
+      const id = btn.dataset.close;
+      if (id === 'modalApi' && activeApiAbort) activeApiAbort.abort();
+      document.getElementById(id).classList.remove('open');
     });
   });
   document.querySelectorAll('.modal-backdrop').forEach(bg => {
     bg.addEventListener('click', (e) => {
-      if (e.target === bg) bg.classList.remove('open');
+      if (e.target === bg) {
+        if (bg.id === 'modalApi' && activeApiAbort) activeApiAbort.abort();
+        bg.classList.remove('open');
+      }
     });
   });
 })();
