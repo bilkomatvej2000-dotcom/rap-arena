@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070913">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>COLD RHYME ARENA v5.0</title>
+<title>COLD RHYME ARENA v5.1</title>
 <style>
   :root {
     --bg: #070913;
@@ -260,6 +260,7 @@
     margin-top: 8px;
     line-height: 1.35;
     display: none;
+    word-break: break-word;
   }
   .diag-box.show { display: block; }
   .diag-box.ok { background: rgba(6, 214, 160, 0.12); border: 1px solid var(--green); color: #9cf5da; }
@@ -647,7 +648,7 @@
 <div class="app">
   <!-- TOP BAR -->
   <header class="topbar">
-    <div class="brand">❄️ COLD RHYME ARENA <span style="font-size:0.75rem;opacity:0.8">v5.0</span></div>
+    <div class="brand">❄️ COLD RHYME ARENA <span style="font-size:0.75rem;opacity:0.8">v5.1</span></div>
     <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
     <div class="top-actions">
       <button id="btnHof" type="button">🏆 Зал Славы</button>
@@ -767,7 +768,7 @@
         <div class="grid-2">
           <div>
             <div class="toggle-row">
-              <span>⚖️ ИИ-Судья (Gemini)<small>Слушает реальный WAV и оценивает без выдумок</small></span>
+              <span>⚖️ ИИ-Судья (Gemini)<small>Автовыбор актуальной модели + реальный WAV</small></span>
               <label class="switch"><input type="checkbox" id="chkJudge" checked><span class="slider"></span></label>
             </div>
             <div class="toggle-row">
@@ -881,7 +882,7 @@
         <div class="winner-title" id="verdictWinner">🏆 ПОБЕДИТЕЛЬ</div>
         <div id="verdictTempBadge" class="temp-badge temp-cold">🥶 -45°C</div>
         <div class="roast-box" id="verdictRoast"></div>
-        <div id="verdictNote" style="font-size:0.78rem; color:var(--gold); margin-top:8px;"></div>
+        <div id="verdictNote" style="font-size:0.78rem; color:var(--gold); margin-top:8px; word-break:break-word;"></div>
       </div>
 
       <div class="grid-2" id="verdictCards"></div>
@@ -910,15 +911,17 @@
       <button type="button" class="ghost" data-close="modalApi">✕</button>
     </div>
     <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; line-height:1.4;">
-      Ключ сохраняется локально в памяти твоего браузера и нужен для генерации свежих слов и честного ИИ-судьи.
+      Ключ сохраняется локально в памяти твоего браузера. Игра сама подбирает актуальную доступную модель Gemini для твоего ключа.
       Получить бесплатно можно на <strong>aistudio.google.com</strong> (с включённым VPN).
     </p>
     <label class="label" for="inpApiKey">Вставь ключ (начинается с AIza...)</label>
     <input type="password" id="inpApiKey" placeholder="AIzaSy...">
     <div class="row" style="margin-top:12px;">
-      <button type="button" id="btnSaveApi" class="green" style="flex:1;">💾 Сохранить ключ</button>
+      <button type="button" id="btnSaveApi" class="green" style="flex:1;">💾 Сохранить</button>
+      <button type="button" id="btnTestApi" class="cyan" style="flex:1;">🧪 Проверить API</button>
       <button type="button" id="btnClearApi" class="danger">Удалить</button>
     </div>
+    <div id="apiDiagBox" class="diag-box"></div>
   </div>
 </div>
 
@@ -950,7 +953,6 @@
     { id: 'custom', name: '✨ Свой бот', desc: 'Придумай имя и характер сам', persona: 'Смешной и дерзкий рэп-соперник' }
   ];
 
-  // Rich local rhyme banks (grouped in 4-word sets matching AABB or AAAA)
   const WORD_BANKS = {
     story_safe: [
       ['мороз', 'прогноз', 'паровоз', 'вопрос'],
@@ -1036,13 +1038,13 @@
     tvLayout: false,
     usedWords: new Set(),
 
-    // Battle runtime
     running: false,
     abortRequested: false,
-    turnsPlan: [], // [{ player: 1|2, isAi: bool, words: [], aiLines: [] }]
-    recordings: { 1: null, 2: null }, // { blob, url, rms, peak, speechSec, durationSec }
+    turnsPlan: [],
+    recordings: { 1: null, 2: null },
     sessionWins: { p1: 0, p2: 0 },
-    hof: []
+    hof: [],
+    lastModelUsed: ''
   };
 
   /* ==================== STORAGE ==================== */
@@ -1119,7 +1121,7 @@
     }
     scheduler() {
       if (!this.running || !this.ctx) return;
-      const stepDur = 60 / this.bpm / 4; // 16th note
+      const stepDur = 60 / this.bpm / 4;
       while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
         this.scheduleStep(this.step % 16, this.nextNoteTime);
         this.nextNoteTime += stepDur;
@@ -1129,25 +1131,21 @@
     scheduleStep(s, t) {
       const bpm = this.bpm;
       if (bpm <= 85) {
-        // Lo-Fi Chill
         if (s === 0 || s === 10) this.kick(t, 120, 42, 0.25, 0.85);
         if (s === 4 || s === 12) this.snare(t, 0.14, 0.45, 900);
         if (s % 2 === 0) this.hat(t, 0.04, s % 4 === 2 ? 0.18 : 0.1);
         if (s === 0 || s === 8) this.chord(t, s === 0 ? [220, 261.6, 329.6] : [196, 246.9, 293.6], 0.55, 0.11);
       } else if (bpm <= 105) {
-        // Classic Boom-Bap
         if (s === 0 || s === 7 || s === 10) this.kick(t, 150, 46, 0.22, 0.95);
         if (s === 4 || s === 12) this.snare(t, 0.16, 0.65, 1300);
         if (s % 2 === 0) this.hat(t, 0.035, 0.16);
         if (s === 0 || s === 10) this.bass(t, s === 0 ? 55 : 65.4, 0.28, 0.35);
       } else if (bpm <= 130) {
-        // Grime
         if (s === 0 || s === 6 || s === 10) this.kick(t, 160, 40, 0.18, 0.95);
         if (s === 4 || s === 12) this.snare(t, 0.12, 0.6, 1800);
         if (s % 2 === 0 || s === 15) this.hat(t, 0.025, 0.17);
         if (s === 0 || s === 3 || s === 8 || s === 14) this.bass(t, [49, 55, 49, 65.4][Math.floor(s/4)], 0.16, 0.38, 'sawtooth');
       } else {
-        // Trap / Drill 140
         if (s === 0 || s === 6 || s === 11) this.kick(t, 140, 36, 0.32, 1.0);
         if (s === 8) this.snare(t, 0.15, 0.7, 1600);
         if (s === 0 || s === 2 || s === 3 || s === 4 || s === 6 || s === 8 || s === 10 || s === 12 || s === 14 || s === 15) {
@@ -1182,9 +1180,7 @@
       src.connect(flt); flt.connect(g); g.connect(this.master);
       src.start(t); src.stop(t + dur + 0.02);
     }
-    hat(t, dur, vol) {
-      this.snare(t, dur, vol, 6500);
-    }
+    hat(t, dur, vol) { this.snare(t, dur, vol, 6500); }
     bass(t, freq, dur, vol, type = 'triangle') {
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -1240,7 +1236,6 @@
           });
         });
       } else if (type === 'crowd') {
-        // Synthesized "OOOOOH!" crowd swell
         const dur = 1.1;
         const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
         const d = buf.getChannelData(0);
@@ -1451,8 +1446,8 @@
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
-      view.setUint16(22, 1, true); // Mono
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, sampleRate * 2, true);
       view.setUint16(32, 2, true);
@@ -1470,20 +1465,65 @@
   }
   const wavRec = new WavRecorder();
 
-  /* ==================== GEMINI API CLIENT ==================== */
+  /* ==================== GEMINI API CLIENT (AUTO MODEL DISCOVERY) ==================== */
+  let cachedModels = null;
+
+  async function discoverGeminiModels(key) {
+    if (cachedModels && cachedModels.length > 0) return cachedModels;
+    const fallback = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-pro'];
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      if (!res.ok) return fallback;
+      const data = await res.json();
+      const rawModels = Array.isArray(data.models) ? data.models : [];
+      const usable = rawModels
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(id => {
+          const low = id.toLowerCase();
+          if (!low.startsWith('gemini')) return false;
+          if (/embedding|imagen|veo|tts|audio-preview|native-audio|live|robotics|computer-use|vision|aqa|1\.0|1\.5|2\.0|image-generation|image-preview/.test(low)) {
+            return false;
+          }
+          return true;
+        });
+
+      const scoreModel = (id) => {
+        const low = id.toLowerCase();
+        let s = 0;
+        if (low === 'gemini-flash-latest') s += 140;
+        if (low.includes('flash') && !low.includes('lite')) s += 90;
+        else if (low.includes('lite')) s += 70;
+        else if (low.includes('pro')) s += 45;
+        const vm = low.match(/gemini-(\d+)(?:\.(\d+))?/);
+        if (vm) s += parseInt(vm[1], 10) * 16 + parseInt(vm[2] || '0', 10) * 3;
+        if (low.includes('preview') || low.includes('exp')) s -= 6;
+        if (low.includes('thinking')) s -= 15;
+        return s;
+      };
+
+      usable.sort((a, b) => scoreModel(b) - scoreModel(a));
+      const merged = Array.from(new Set([...usable, ...fallback]));
+      cachedModels = merged.slice(0, 6);
+      return cachedModels;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   async function callGemini(parts, expectJson = true) {
     const key = getApiKey();
     if (!key) throw new Error('NO_KEY');
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    let lastErr = null;
+    const models = await discoverGeminiModels(key);
+    const errLog = [];
 
     for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const body = {
         contents: [{ role: 'user', parts }],
         generationConfig: {
-          temperature: 0.95,
+          temperature: 0.9,
           ...(expectJson ? { responseMimeType: 'application/json' } : {})
         }
       };
@@ -1498,22 +1538,45 @@
           if (res.ok) {
             const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-            if (!txt) throw new Error('Пустой ответ от Gemini');
+            if (!txt) throw new Error('Пустой ответ от модели');
+            state.lastModelUsed = model;
             return expectJson ? parseJsonSafe(txt) : txt;
           }
+          const errText = await res.text().catch(() => '');
+          let shortMsg = `HTTP ${res.status}`;
+          try {
+            const parsed = JSON.parse(errText);
+            if (parsed?.error?.message) shortMsg += `: ${parsed.error.message.slice(0, 110)}`;
+          } catch (_) {
+            if (errText) shortMsg += `: ${errText.slice(0, 90)}`;
+          }
+
           if (res.status === 429 || res.status >= 500) {
-            await sleep(700 * (attempt + 1));
+            if (attempt === 0) {
+              await sleep(900);
+              continue;
+            }
+            errLog.push(`${model} → ${shortMsg}`);
+            break;
+          }
+          // 400 / 401 / 403 / 404: don't retry same model
+          errLog.push(`${model} → ${shortMsg}`);
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(`Ключ отклонён (${shortMsg})`);
+          }
+          break;
+        } catch (err) {
+          if (String(err.message || '').startsWith('Ключ отклонён')) throw err;
+          if (attempt === 0) {
+            await sleep(500);
             continue;
           }
-          const errText = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
-        } catch (err) {
-          lastErr = err;
-          if (attempt === 0) await sleep(500);
+          errLog.push(`${model} → ${err.message}`);
+          break;
         }
       }
     }
-    throw lastErr || new Error('Не удалось связаться с Gemini API');
+    throw new Error(errLog.slice(0, 2).join(' | ') || 'Не удалось связаться с Gemini API');
   }
 
   function parseJsonSafe(raw) {
@@ -1555,16 +1618,13 @@
   function pickLocalWords(count) {
     const bankKey = `${state.wordMode}_${state.censorMode}`;
     const pool = [...(WORD_BANKS[bankKey] || WORD_BANKS.story_safe)];
-    // Shuffle
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     const result = [];
     for (const group of pool) {
-      const fresh = group.filter(w => !state.usedWords.has(w.toLowerCase()));
-      const src = fresh.length >= 2 ? group : group;
-      for (const w of src) {
+      for (const w of group) {
         if (result.length < count) {
           result.push(w);
           state.usedWords.add(w.toLowerCase());
@@ -1656,7 +1716,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       }
     }
 
-    // Fallback local words
     for (const turn of plan) {
       turn.words = pickLocalWords(bars);
       if (turn.isAi) turn.aiLines = buildLocalAiLines(turn.words, aiChar, state.p1Name);
@@ -1679,12 +1738,10 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     const p1Silent = isSilent(r1);
     const p2Silent = state.gameMode === 'pve' ? false : isSilent(r2);
 
-    // If AI judge disabled or no API key -> return honest local summary
     if (!state.useJudge || !getApiKey()) {
       return buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
     }
 
-    // If BOTH humans were completely silent -> fast honest roast without hallucination
     if (state.gameMode === 'pvp' && p1Silent && p2Silent) {
       return {
         winner: 'draw',
@@ -1764,14 +1821,14 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
         winnerTitle,
         coldTemp: bestTemp,
         roast: String(j.roast || 'Жаркий баттл с ледяными панчами!'),
-        note: '',
+        note: state.lastModelUsed ? `🤖 Судья: ${state.lastModelUsed}` : '',
         p1: p1Res,
         p2: p2Res
       };
     } catch (err) {
       console.error('Judge error:', err);
       const fb = buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, aiLinesAll);
-      fb.note = `⚠️ Ошибка связи с Gemini API (${err.message}). Проверь VPN и API-ключ, пока можно выбрать победителя вручную ниже.`;
+      fb.note = `⚠️ Ошибка связи с Gemini API (${err.message}). Проверь кнопку «🧪 Проверить API» в меню ключа.`;
       return fb;
     }
   }
@@ -1784,7 +1841,7 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       return {
         temp: Math.round(15 - pts * 7),
         flow: pts, rhyme: pts, meaning: pts,
-        heard: `🎙️ Записано ${rec.speechSec.toFixed(1)} сек речи (для детальной расшифровки включи ИИ-судью и вставь API-ключ)`
+        heard: `🎙️ Записано ${rec.speechSec.toFixed(1)} сек речи (для детальной расшифровки включи ИИ-судью и вставь рабочий API-ключ)`
       };
     };
     const p1 = { name: p1Name, ...scoreFromAudio(r1, p1Silent) };
@@ -1833,7 +1890,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     cNum.textContent = '❄️';
     cSub.textContent = getApiKey() ? 'Генерируем свежие рифмы...' : 'Подбираем слова...';
 
-    // Open microphone BEFORE battle if judge/mic needed
     let micReady = false;
     try {
       await wavRec.open(state.micDeviceId, state.rawAudio, state.tvAudioMode);
@@ -1852,7 +1908,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     beatEngine.setVolume(state.beatVolume);
     startWaveLoop();
 
-    // 3 - 2 - 1 - ЧИТАЙ!
     const steps = ['3', '2', '1', 'ЧИТАЙ! 🔥'];
     for (let i = 0; i < steps.length; i++) {
       if (state.abortRequested) return cleanupAbort();
@@ -1870,7 +1925,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
 
     let cursorTime = startAudioTime;
 
-    // Collect merged blobs across multiple rounds per player
     const playerChunks = { 1: [], 2: [] };
     const playerStats = {
       1: { maxPeak: 0, sumSq: 0, totalSamples: 0, speechSamples: 0 },
@@ -1883,7 +1937,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       const roundNum = Math.floor(tIdx / 2) + 1;
       document.getElementById('arenaRoundBadge').textContent = `Раунд ${roundNum}/${state.rounds}`;
 
-      // 4-beat switch banner between turns (except before first turn)
       if (tIdx > 0) {
         beatEngine.playSfx('scratch');
         beatEngine.setDuck(false);
@@ -1953,7 +2006,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
-    // Finalize merged WAVs per player
     for (const p of [1, 2]) {
       if (playerChunks[p].length > 0) {
         const merged = wavRec.mergeFloat32(playerChunks[p]);
@@ -1976,7 +2028,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     stopWaveLoop();
     state.running = false;
 
-    // Show verdict loading & judge
     showScreen('screenVerdict');
     document.getElementById('verdictLoading').style.display = 'block';
     document.getElementById('verdictContent').style.display = 'none';
@@ -2011,7 +2062,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
           const beatInBar = curBeatAbs % 4;
           const frac = beatFloat - curBeatAbs;
 
-          // Smooth bouncing ball across 4 columns (12.5%, 37.5%, 62.5%, 87.5%)
           const fromX = 12.5 + beatInBar * 25;
           const nextBeatInBar = (beatInBar + 1) % 4;
           const toX = beatInBar === 3 ? 87.5 : (12.5 + nextBeatInBar * 25);
@@ -2092,8 +2142,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   }
 
   /* ==================== VERDICT & PARTICLES ==================== */
-  let currentVerdictWinnerApplied = false;
-
   function renderVerdict(v) {
     document.getElementById('verdictLoading').style.display = 'none';
     document.getElementById('verdictContent').style.display = 'block';
@@ -2138,12 +2186,10 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     document.getElementById('btnPickP1').textContent = `🏆 Отдать победу: ${v.p1.name}`;
     document.getElementById('btnPickP2').textContent = `🏆 Отдать победу: ${v.p2.name}`;
 
-    currentVerdictWinnerApplied = false;
-    if (v.winner === 'p1') { state.sessionWins.p1++; currentVerdictWinnerApplied = true; }
-    else if (v.winner === 'p2') { state.sessionWins.p2++; currentVerdictWinnerApplied = true; }
+    if (v.winner === 'p1') state.sessionWins.p1++;
+    else if (v.winner === 'p2') state.sessionWins.p2++;
     updateScorePill();
 
-    // Save to Hall of Fame
     state.hof.unshift({
       date: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
       winner: v.winnerTitle,
@@ -2154,7 +2200,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     });
     saveStorage();
 
-    // Particles + SFX
     if (v.coldTemp <= 0) {
       beatEngine.playSfx('freeze');
       startParticles('ice');
@@ -2234,8 +2279,8 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     } catch (_) {}
   }
 
-  function showDiag(cls, msg) {
-    const box = document.getElementById('micDiagBox');
+  function showDiag(cls, msg, boxId = 'micDiagBox') {
+    const box = document.getElementById(boxId);
     box.className = `diag-box show ${cls}`;
     box.innerHTML = msg;
   }
@@ -2488,7 +2533,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     beatEngine.setVolume(state.beatVolume);
   });
 
-  // Soundboard clicks & keyboard 1-4
   document.querySelectorAll('.sfx-bar button').forEach(btn => {
     btn.addEventListener('click', () => beatEngine.playSfx(btn.dataset.sfx));
   });
@@ -2500,7 +2544,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     else if (e.key === '4') beatEngine.playSfx('drop');
   });
 
-  // Verdict buttons
   document.getElementById('btnPickP1').addEventListener('click', () => {
     state.sessionWins.p1++;
     updateScorePill(); saveStorage();
@@ -2522,7 +2565,6 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
     showScreen('screenSetup');
   });
 
-  // Topbar controls
   document.getElementById('btnTvMode').addEventListener('click', () => {
     state.tvLayout = !state.tvLayout;
     document.body.classList.toggle('tv-mode', state.tvLayout);
@@ -2539,18 +2581,39 @@ ${needAi ? `Также для ходов, где isAi=true, сочини кор�
   // Modals
   document.getElementById('btnApiModal').addEventListener('click', () => {
     document.getElementById('inpApiKey').value = getApiKey();
+    document.getElementById('apiDiagBox').className = 'diag-box';
     document.getElementById('modalApi').classList.add('open');
   });
   document.getElementById('btnSaveApi').addEventListener('click', () => {
     const val = document.getElementById('inpApiKey').value.trim();
     localStorage.setItem('cra_gemini_api_key', val);
+    cachedModels = null;
     updateApiDot();
     document.getElementById('modalApi').classList.remove('open');
   });
+  document.getElementById('btnTestApi').addEventListener('click', async () => {
+    const val = document.getElementById('inpApiKey').value.trim();
+    if (!val) {
+      showDiag('err', '❌ Сначала вставь API-ключ в поле выше.', 'apiDiagBox');
+      return;
+    }
+    localStorage.setItem('cra_gemini_api_key', val);
+    cachedModels = null;
+    updateApiDot();
+    showDiag('warn', '⏳ Проверяем ключ и ищем рабочую модель Gemini...', 'apiDiagBox');
+    try {
+      const reply = await callGemini([{ text: 'Ответь одним словом: ОК' }], false);
+      showDiag('ok', `✅ Работает! Подключена модель <strong>${escapeHtml(state.lastModelUsed)}</strong> (ответ: ${escapeHtml(String(reply).trim().slice(0, 20))})`, 'apiDiagBox');
+    } catch (e) {
+      showDiag('err', `❌ Ошибка API: ${escapeHtml(e.message)}`, 'apiDiagBox');
+    }
+  });
   document.getElementById('btnClearApi').addEventListener('click', () => {
     localStorage.removeItem('cra_gemini_api_key');
+    cachedModels = null;
     document.getElementById('inpApiKey').value = '';
     updateApiDot();
+    document.getElementById('apiDiagBox').className = 'diag-box';
   });
 
   document.getElementById('btnHof').addEventListener('click', () => {
