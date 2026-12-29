@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>COLD RHYME ARENA v7.1</title>
+<title>COLD RHYME ARENA v7.2</title>
 <style>
   :root {
     --bg: #040712;
@@ -922,6 +922,15 @@
     position: relative;
     overflow: hidden;
   }
+  body.tv-mode .thermo-stage {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  body.tv-mode .thermo-title { margin-bottom: 8px; font-size: 0.9rem; }
+  body.tv-mode .thermo-duel { gap: 10px; margin-bottom: 8px; }
+  body.tv-mode .thermo-unit { padding: 8px 12px; gap: 4px; }
+  body.tv-mode .thermo-readout { font-size: clamp(1.5rem, 4.2vh, 2.3rem); }
+  body.tv-mode .verdict-hero { padding: 12px 14px; margin-bottom: 8px; }
   .thermo-stage.shake { animation: screenShake 0.45s ease; }
   @keyframes screenShake {
     0%,100% { transform: translate(0, 0); }
@@ -1174,7 +1183,7 @@
   <!-- TOP BAR (hidden during active battle so 16:9 TV & landscape phones fit 100%) -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand">❄️ COLD RHYME ARENA <span class="ver-pill">v7.1</span></div>
+      <div class="brand">❄️ COLD RHYME ARENA <span class="ver-pill">v7.2</span></div>
       <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
     </div>
     <div class="top-actions">
@@ -1518,6 +1527,9 @@
         <div class="winner-title" id="verdictWinner">🏆 ПОБЕДИТЕЛЬ</div>
         <div class="roast-box" id="verdictRoast"></div>
         <div id="verdictNote" class="verdict-note"></div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btnRetryJudge" class="cyan sm" style="display:none;">🔄 Повторить оценку ИИ (с тем же аудио)</button>
+        </div>
       </div>
 
       <div class="grid-2" id="verdictCards"></div>
@@ -2651,6 +2663,9 @@
       if (/per day|daily|RPD/i.test(msg)) return 'HTTP 429: закончился дневной лимит бесплатного тарифа на эту модель.';
       return 'HTTP 429: минутный лимит бесплатного тарифа (подожди ~40 сек).';
     }
+    if (status === 503 || status === 500 || status === 502 || status === 504) {
+      return `HTTP ${status}: серверы Google временно перегружены — попробуй ещё раз через пару секунд.`;
+    }
     return `HTTP ${status}: ${msg.slice(0, 100)}`;
   }
 
@@ -2701,6 +2716,89 @@
     return DEFAULT_FALLBACK_MODELS;
   }
 
+  function extractGeminiText(data) {
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (!Array.isArray(parts)) return '';
+    // Skip internal reasoning / thought parts so they never corrupt JSON!
+    const nonThought = parts.filter(p => !p.thought && typeof p.text === 'string' && p.text.trim());
+    if (nonThought.length > 0) return nonThought.map(p => p.text).join('\n');
+    return parts.map(p => p.text || '').join('\n');
+  }
+
+  function tryParseObjectString(str) {
+    try {
+      return JSON.parse(str);
+    } catch (_) {
+      // Fix common LLM JSON slips: trailing commas before } or ]
+      const fixed = str
+        .replace(/,\s*([}\]])/g, '$1')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ');
+      try {
+        return JSON.parse(fixed);
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  function parseJsonSafe(raw) {
+    const cleaned = String(raw || '')
+      .replace(/```json\s*/gi, '')
+      .replace(/```\s*/g, '')
+      .trim();
+    if (!cleaned) throw new Error('Пустой JSON от ИИ');
+
+    // 1. Direct parse attempt
+    const direct = tryParseObjectString(cleaned);
+    if (direct && typeof direct === 'object') return direct;
+
+    // 2. Balanced-brace extractor: handles extra text or multiple JSON objects cleanly!
+    const foundObjects = [];
+    let i = 0;
+    const n = cleaned.length;
+    while (i < n) {
+      const start = cleaned.indexOf('{', i);
+      if (start === -1) break;
+      let depth = 0;
+      let inStr = false;
+      let esc = false;
+      let end = -1;
+      for (let j = start; j < n; j++) {
+        const ch = cleaned[j];
+        if (inStr) {
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') { inStr = false; continue; }
+        } else {
+          if (ch === '"') { inStr = true; continue; }
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) { end = j; break; }
+          }
+        }
+      }
+      if (end !== -1) {
+        const slice = cleaned.slice(start, end + 1);
+        const parsed = tryParseObjectString(slice);
+        if (parsed && typeof parsed === 'object') {
+          foundObjects.push(parsed);
+        }
+        i = end + 1;
+      } else {
+        i = start + 1;
+      }
+    }
+
+    if (foundObjects.length > 0) {
+      // Prefer object matching known schemas (candidates / turns / p1)
+      const preferred = foundObjects.find(o => o.candidates || o.turns || o.p1 || o.winner);
+      return preferred || foundObjects[0];
+    }
+
+    throw new Error('ИИ вернул некорректный формат ответа — попробуй ещё раз');
+  }
+
   async function callGemini(parts, options = {}) {
     const {
       expectJson = true,
@@ -2709,7 +2807,7 @@
       signal = null,
       maxModels = 2,
       temperature = 0.9,
-      maxOutputTokens = 800
+      maxOutputTokens = 1600
     } = options;
 
     const key = getApiKey();
@@ -2722,16 +2820,19 @@
     if (readyModels.length === 0) {
       const earliest = Math.min(...allModels.map(m => modelCooldowns.get(m) || now));
       const waitSec = Math.max(1, Math.ceil((earliest - now) / 1000));
-      throw new Error(`Лимит бесплатного тарифа: подожди ~${waitSec} сек и попробуй снова.`);
+      throw new Error(`Временная пауза по лимиту/перегрузке: подожди ~${waitSec} сек и нажми ещё раз.`);
     }
 
-    const models = readyModels.slice(0, maxModels);
+    // Allow trying extra backup models ONLY when server returns 503/500 (which don't burn quota!)
+    const pool = readyModels.slice(0, Math.max(maxModels, 4));
     const errLog = [];
     let saw404 = false;
+    let quotaAttempts = 0;
 
-    for (let i = 0; i < models.length; i++) {
-      const model = models[i];
-      if (onProgress) onProgress(`1 запрос → ${model}…`);
+    for (let i = 0; i < pool.length; i++) {
+      if (quotaAttempts >= maxModels) break;
+      const model = pool[i];
+      if (onProgress) onProgress(`Запрос → ${model}…`);
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
       const buildBody = (withJsonMime) => ({
@@ -2774,21 +2875,30 @@
         }
       } catch (err) {
         if (err.name === 'UserAbort') throw err;
+        quotaAttempts++;
         errLog.push(`${model}: ${err.message}`);
         continue;
       }
 
       if (res.ok) {
         const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const txt = extractGeminiText(data);
         if (!txt) {
+          quotaAttempts++;
           errLog.push(`${model}: пустой ответ`);
           continue;
         }
-        state.lastModelUsed = model;
-        saveRememberedModel(key, model);
-        updateApiDot('ok');
-        return expectJson ? parseJsonSafe(txt) : txt;
+        try {
+          const parsed = expectJson ? parseJsonSafe(txt) : txt;
+          state.lastModelUsed = model;
+          saveRememberedModel(key, model);
+          updateApiDot('ok');
+          return parsed;
+        } catch (parseErr) {
+          quotaAttempts++;
+          errLog.push(`${model}: ${parseErr.message}`);
+          continue;
+        }
       }
 
       const rawErr = await res.text().catch(() => '');
@@ -2798,7 +2908,16 @@
         updateApiDot('err');
         throw new Error(niceErr);
       }
+      if (res.status === 503 || res.status === 500 || res.status === 502 || res.status === 504) {
+        // Server overload (503) doesn't consume user quota — short 20s cooldown & smoothly try next model!
+        modelCooldowns.set(model, Date.now() + 20000);
+        errLog.push(`${model}: ${niceErr}`);
+        if (onProgress) onProgress(`${model} перегружена (503) → переключаемся на запасную…`);
+        await sleep(350);
+        continue;
+      }
       if (res.status === 429) {
+        quotaAttempts++;
         modelCooldowns.set(model, Date.now() + 45000);
         errLog.push(`${model}: ${niceErr}`);
         continue;
@@ -2809,13 +2928,14 @@
         errLog.push(`${model}: ${niceErr}`);
         continue;
       }
+      quotaAttempts++;
       errLog.push(`${model}: ${niceErr}`);
     }
 
     // Only if we hit 404 on defaults, auto-discover fresh models once
     if (saw404) {
       const fresh = await getCandidateModels(key, onProgress, signal, true);
-      const untried = fresh.find(m => !models.includes(m));
+      const untried = fresh.find(m => !pool.includes(m));
       if (untried) {
         const ep = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(untried)}:generateContent`;
         apiUsage.calls++;
@@ -2830,12 +2950,13 @@
         }, timeoutMs, signal);
         if (r2.ok) {
           const d2 = await r2.json();
-          const t2 = d2?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          const t2 = extractGeminiText(d2);
           if (t2) {
+            const parsed2 = expectJson ? parseJsonSafe(t2) : t2;
             state.lastModelUsed = untried;
             saveRememberedModel(key, untried);
             updateApiDot('ok');
-            return expectJson ? parseJsonSafe(t2) : t2;
+            return parsed2;
           }
         }
       }
@@ -2843,14 +2964,6 @@
 
     updateApiDot('err');
     throw new Error(errLog[0] || 'Ошибка Gemini API');
-  }
-
-  function parseJsonSafe(raw) {
-    const cleaned = String(raw || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-    const first = cleaned.indexOf('{');
-    const last = cleaned.lastIndexOf('}');
-    if (first !== -1 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
-    return JSON.parse(cleaned);
   }
 
   function blobToBase64(blob) {
@@ -2944,7 +3057,7 @@
         signal: activeSearchAbort.signal,
         maxModels: 2,
         temperature: 0.65,
-        maxOutputTokens: 650
+        maxOutputTokens: 1600
       });
 
       const list = Array.isArray(res?.candidates) ? res.candidates : [];
@@ -3131,7 +3244,7 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
           signal: activeWordGenAbort.signal,
           maxModels: 2,
           temperature: 1.0,
-          maxOutputTokens: needAi ? 1100 : 550
+          maxOutputTokens: needAi ? 2200 : 1200
         });
 
         if (res && Array.isArray(res.turns) && res.turns.length >= totalTurns) {
@@ -3242,7 +3355,7 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
         signal: activeJudgeAbort.signal,
         maxModels: 2,
         temperature: 0.85,
-        maxOutputTokens: 700
+        maxOutputTokens: 1800
       });
 
       const norm = (obj, name, silent, isAi, words) => {
@@ -3281,9 +3394,10 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
       };
     } catch (err) {
       const fb = buildOfflineVerdict(p1Name, p2Name, p1Silent, p2Silent, r1, r2, p1Words, p2Words, aiLinesAll);
+      fb.apiFailed = true;
       fb.note = err.name === 'UserAbort'
         ? '⏹ Оценка ИИ пропущена — показаны ваши усиленные записи.'
-        : `⚠️ Ошибка Gemini API (${err.message}). Проверь VPN и ключ в «🔑 API».`;
+        : `⚠️ Ошибка Gemini API (${err.message}). Можно нажать «Повторить оценку ИИ» ниже — аудио сохранено!`;
       return fb;
     } finally {
       activeJudgeAbort = null;
@@ -3843,13 +3957,15 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
   }
 
   /* ==================== VERDICT DETAILS ==================== */
-  function renderVerdictDetails(v) {
+  function renderVerdictDetails(v, isRetry = false) {
     document.getElementById('verdictDetails').style.display = 'block';
     state.currentVerdictPlayers = { p1: v.p1.name, p2: v.p2.name };
 
     document.getElementById('verdictWinner').textContent = v.winnerTitle;
     document.getElementById('verdictRoast').textContent = v.roast;
     document.getElementById('verdictNote').textContent = v.note || '';
+    const retryBtn = document.getElementById('btnRetryJudge');
+    retryBtn.style.display = (v.apiFailed && state.useJudge && getApiKey()) ? 'inline-flex' : 'none';
 
     const cardsEl = document.getElementById('verdictCards');
     cardsEl.innerHTML = '';
@@ -3888,6 +4004,11 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
     document.getElementById('btnPickP1').textContent = `🏆 Победа: ${v.p1.name}`;
     document.getElementById('btnPickP2').textContent = `🏆 Победа: ${v.p2.name}`;
 
+    if (isRetry) {
+      if (state.lastAwardedWinner === 'p1' && state.sessionWins.p1 > 0) state.sessionWins.p1--;
+      if (state.lastAwardedWinner === 'p2' && state.sessionWins.p2 > 0) state.sessionWins.p2--;
+      if (state.hof.length > 0) state.hof.shift();
+    }
     state.lastAwardedWinner = null;
     if (v.winner === 'p1') { state.sessionWins.p1++; state.lastAwardedWinner = 'p1'; }
     else if (v.winner === 'p2') { state.sessionWins.p2++; state.lastAwardedWinner = 'p2'; }
@@ -4045,7 +4166,9 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
   /* ==================== UI HELPERS & WIRING ==================== */
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
-    document.getElementById(id).classList.add('visible');
+    const el = document.getElementById(id);
+    el.classList.add('visible');
+    el.scrollTop = 0;
     document.body.classList.toggle('in-arena', id === 'screenArena');
     if (id !== 'screenArena') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -4374,6 +4497,19 @@ ${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
     else if (e.key === '5') beatEngine.playSfx('scratch');
   });
 
+  document.getElementById('btnRetryJudge').addEventListener('click', async () => {
+    const scr = document.getElementById('screenVerdict');
+    scr.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('verdictDetails').style.display = 'none';
+    startThermoSuspense(getPlayerName(1), getPlayerName(2));
+    document.getElementById('verdictLoadingStatus').textContent = 'Повторяем отправку сохранённого WAV в Gemini…';
+    const verdict = await evaluateBattle((msg) => {
+      document.getElementById('verdictLoadingStatus').textContent = msg;
+    });
+    await animateThermoReveal(verdict);
+    renderVerdictDetails(verdict, true);
+  });
   document.getElementById('btnPickP1').addEventListener('click', () => applyWinnerOverride('p1'));
   document.getElementById('btnPickP2').addEventListener('click', () => applyWinnerOverride('p2'));
   document.getElementById('btnRematch').addEventListener('click', () => startBattle(true));
