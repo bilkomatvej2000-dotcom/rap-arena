@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>COLD RHYME ARENA v7.0</title>
+<title>COLD RHYME ARENA v7.1</title>
 <style>
   :root {
     --bg: #040712;
@@ -1174,7 +1174,7 @@
   <!-- TOP BAR (hidden during active battle so 16:9 TV & landscape phones fit 100%) -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand">❄️ COLD RHYME ARENA <span class="ver-pill">v7.0</span></div>
+      <div class="brand">❄️ COLD RHYME ARENA <span class="ver-pill">v7.1</span></div>
       <div class="score-pill" id="sessionScore">MC ЛЁД 0 : 0 MC МОРОЗ</div>
     </div>
     <div class="top-actions">
@@ -1253,7 +1253,7 @@
 
             <!-- MINI-CHAT / SEARCH FOR ANY OPPONENT -->
             <div class="ai-finder-box">
-              <label class="label" for="inpBotSearch">Напиши, с кем хочешь баттлиться (поиск через Google + Gemini)</label>
+              <label class="label" for="inpBotSearch">Напиши, с кем хочешь баттлиться (Википедия + 1 запрос ИИ, с кэшем)</label>
               <div class="ai-search-row">
                 <input type="text" id="inpBotSearch" placeholder="Напр.: Шрек, Моргенштерн, Стив, Годжо, Пушкин…">
                 <button type="button" id="btnSearchBot" class="pink sm" style="flex-shrink:0;">🔍 Найти</button>
@@ -1342,6 +1342,11 @@
               <button type="button" data-val="AAAA">AAAA (4 на одну рифму)</button>
               <button type="button" data-val="ABAB">ABAB (перекрёстная)</button>
             </div>
+          </div>
+
+          <div class="toggle-row" style="margin-top:10px;">
+            <span>✨ Генерировать слова через ИИ<small>1 запрос на матч; выкл — 0 запросов (мгновенно из базы)</small></span>
+            <label class="switch"><input type="checkbox" id="chkAiWords" checked><span class="slider"></span></label>
           </div>
         </section>
       </div>
@@ -1542,8 +1547,9 @@
     </div>
 
     <div class="key-help">
-      Вставь свой auth-ключ формата <code>AQ.</code> из <strong>aistudio.google.com</strong>.
-      Ключ отправляется через заголовок <code>x-goog-api-key</code> с жёстким таймаутом. Во время баттла и поиска соперников держи VPN включённым.
+      Вставь auth-ключ формата <code>AQ.</code> из <strong>aistudio.google.com</strong> (отправляется через заголовок <code>x-goog-api-key</code>).<br>
+      <strong>Эконом-режим v7.1:</strong> поиск соперника использует бесплатную Википедию + ровно 1 запрос Gemini и кэшируется (без платного Google Grounding, который даёт 429 на бесплатном тарифе).
+      <div id="apiUsageStats" style="margin-top:6px;color:var(--ice);font-weight:700;">📊 Запросов за сессию: 0 • Из кэша: 0</div>
     </div>
 
     <div class="field">
@@ -1740,6 +1746,7 @@
     scheme: 'AABB',
     wordMode: 'random', // 'random' | 'story' | 'battle'
 
+    useAiWords: true,
     useJudge: true,
     voiceBoost: true,
     tvAudioMode: true,
@@ -1804,6 +1811,7 @@
         rounds: state.rounds,
         scheme: state.scheme,
         wordMode: state.wordMode,
+        useAiWords: state.useAiWords,
         useJudge: state.useJudge,
         voiceBoost: state.voiceBoost,
         tvAudioMode: state.tvAudioMode,
@@ -2519,9 +2527,61 @@
   }
   const wavRec = new WavRecorder();
 
-  /* ==================== GEMINI API CLIENT (AQ. + SEARCH GROUNDING + TIMEOUTS) ==================== */
+  /* ==================== GEMINI API CLIENT v7.1 (ZERO-WASTE + CACHED MODEL + 429 COOLDOWN) ==================== */
+  const WORKING_MODEL_KEY = 'cra_working_model_v71';
+  const SEARCH_CACHE_KEY = 'cra_bot_search_cache_v71';
+
   let cachedModels = null;
   let cachedForKey = '';
+  const modelCooldowns = new Map(); // model -> timestamp ms when 429 cooldown expires
+  const apiUsage = { calls: 0, cacheHits: 0 };
+
+  function updateApiUsageUi() {
+    const el = document.getElementById('apiUsageStats');
+    if (el) {
+      el.textContent = `📊 Запросов к Gemini за сессию: ${apiUsage.calls} • Из кэша (0 запросов): ${apiUsage.cacheHits}`;
+    }
+  }
+
+  function keyFingerprint(k) {
+    if (!k) return '';
+    return `${k.slice(0, 8)}_${k.slice(-6)}_${k.length}`;
+  }
+
+  function loadRememberedModel(key) {
+    try {
+      const rec = JSON.parse(localStorage.getItem(WORKING_MODEL_KEY) || 'null');
+      if (rec && rec.fp === keyFingerprint(key) && rec.model) return rec.model;
+    } catch (_) {}
+    return '';
+  }
+
+  function saveRememberedModel(key, model) {
+    try {
+      localStorage.setItem(WORKING_MODEL_KEY, JSON.stringify({ fp: keyFingerprint(key), model }));
+    } catch (_) {}
+  }
+
+  function clearRememberedModel() {
+    try { localStorage.removeItem(WORKING_MODEL_KEY); } catch (_) {}
+  }
+
+  function loadSearchCache() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(SEARCH_CACHE_KEY) || '{}');
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (_) { return {}; }
+  }
+
+  function saveSearchCache(cacheObj) {
+    try {
+      const keys = Object.keys(cacheObj);
+      if (keys.length > 35) {
+        keys.slice(0, keys.length - 35).forEach(k => delete cacheObj[k]);
+      }
+      localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(cacheObj));
+    } catch (_) {}
+  }
 
   function fetchWithTimeout(url, options = {}, timeoutMs = 13000, outerSignal = null) {
     const controller = new AbortController();
@@ -2558,10 +2618,10 @@
 
   function scoreModel(id) {
     const low = id.toLowerCase();
-    if (low === 'gemini-3.5-flash-lite') return 200;
-    if (low === 'gemini-3.8-flash') return 190;
-    if (low === 'gemini-4-hydrogen') return 180;
-    if (low === 'gemini-helium') return 170;
+    if (low === 'gemini-3.5-flash-lite') return 200; // highest free-tier RPM (15 RPM)
+    if (low === 'gemini-3.8-flash') return 185;
+    if (low === 'gemini-4-hydrogen') return 175;
+    if (low === 'gemini-helium') return 165;
     if (low === 'gemini-3.6-flash') return 120;
     if (low === 'gemini-flash-latest') return 110;
     if (low.includes('flash')) return 80;
@@ -2587,46 +2647,56 @@
     }
     if (status === 403) return `HTTP 403: доступ запрещён (${msg.slice(0, 100)}). Проверь VPN.`;
     if (status === 404) return `HTTP 404: модель недоступна (${msg.slice(0, 80)})`;
-    if (status === 429) return `HTTP 429: лимит запросов в минуту (${msg.slice(0, 80)})`;
+    if (status === 429) {
+      if (/per day|daily|RPD/i.test(msg)) return 'HTTP 429: закончился дневной лимит бесплатного тарифа на эту модель.';
+      return 'HTTP 429: минутный лимит бесплатного тарифа (подожди ~40 сек).';
+    }
     return `HTTP ${status}: ${msg.slice(0, 100)}`;
   }
 
-  async function discoverGeminiModels(key, onProgress = null, outerSignal = null) {
+  // Zero-waste model selection: uses remembered model first without calling /v1beta/models!
+  async function getCandidateModels(key, onProgress = null, outerSignal = null, forceDiscover = false) {
     if (state.modelOverride && state.modelOverride !== 'auto') {
       const chosen = state.modelOverride === 'custom'
         ? (state.customModel.trim() || DEFAULT_FALLBACK_MODELS[0])
         : state.modelOverride;
-      return Array.from(new Set([chosen, ...DEFAULT_FALLBACK_MODELS]));
+      return [chosen, ...DEFAULT_FALLBACK_MODELS.filter(m => m !== chosen)];
     }
-    if (cachedModels && cachedForKey === key && cachedModels.length > 0) return cachedModels;
 
-    if (onProgress) onProgress('Ищем доступную модель Gemini…');
-    const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
-    let data = null;
-    try {
-      const res = await fetchWithTimeout(baseUrl, { method: 'GET', headers: { 'x-goog-api-key': key } }, 9000, outerSignal);
-      if (res.ok) data = await res.json();
-      else if (res.status === 401 || res.status === 403) throw new Error(explainHttpError(res.status, await res.text().catch(() => '')));
-    } catch (err) {
-      if (err.name === 'UserAbort' || String(err.message).includes('HTTP 401') || String(err.message).includes('HTTP 403')) throw err;
-      try {
-        const res2 = await fetchWithTimeout(`${baseUrl}?key=${encodeURIComponent(key)}`, { method: 'GET' }, 8000, outerSignal);
-        if (res2.ok) data = await res2.json();
-      } catch (err2) {
-        if (err2.name === 'UserAbort') throw err2;
-      }
-    }
-    if (data && Array.isArray(data.models)) {
-      const usable = data.models
-        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-        .map(m => String(m.name || '').replace(/^models\//, ''))
-        .filter(isUsableModel);
-      usable.sort((a, b) => scoreModel(b) - scoreModel(a));
-      if (usable.length > 0) {
-        cachedModels = Array.from(new Set([...usable, ...DEFAULT_FALLBACK_MODELS])).slice(0, 5);
+    if (!forceDiscover) {
+      if (cachedModels && cachedForKey === key && cachedModels.length > 0) return cachedModels;
+      const remembered = loadRememberedModel(key);
+      if (remembered) {
+        cachedModels = Array.from(new Set([remembered, ...DEFAULT_FALLBACK_MODELS]));
         cachedForKey = key;
         return cachedModels;
       }
+      // Fast-path: go straight to verified active models (0 extra /models request!)
+      cachedModels = [...DEFAULT_FALLBACK_MODELS];
+      cachedForKey = key;
+      return cachedModels;
+    }
+
+    // Only query /v1beta/models if explicitly needed (e.g., 404 on default models)
+    if (onProgress) onProgress('Обновляем список доступных моделей…');
+    const baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
+    try {
+      const res = await fetchWithTimeout(baseUrl, { method: 'GET', headers: { 'x-goog-api-key': key } }, 9000, outerSignal);
+      if (res.ok) {
+        const data = await res.json();
+        const usable = (Array.isArray(data.models) ? data.models : [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(isUsableModel);
+        usable.sort((a, b) => scoreModel(b) - scoreModel(a));
+        if (usable.length > 0) {
+          cachedModels = Array.from(new Set([...usable, ...DEFAULT_FALLBACK_MODELS])).slice(0, 5);
+          cachedForKey = key;
+          return cachedModels;
+        }
+      }
+    } catch (err) {
+      if (err.name === 'UserAbort') throw err;
     }
     return DEFAULT_FALLBACK_MODELS;
   }
@@ -2637,34 +2707,46 @@
       timeoutMs = 15000,
       onProgress = null,
       signal = null,
-      maxModels = 4,
-      useSearch = false,
-      temperature = 0.95
+      maxModels = 2,
+      temperature = 0.9,
+      maxOutputTokens = 800
     } = options;
 
     const key = getApiKey();
     if (!key) throw new Error('NO_KEY');
 
-    const models = (await discoverGeminiModels(key, onProgress, signal)).slice(0, maxModels);
+    const now = Date.now();
+    let allModels = await getCandidateModels(key, onProgress, signal, false);
+    let readyModels = allModels.filter(m => (modelCooldowns.get(m) || 0) <= now);
+
+    if (readyModels.length === 0) {
+      const earliest = Math.min(...allModels.map(m => modelCooldowns.get(m) || now));
+      const waitSec = Math.max(1, Math.ceil((earliest - now) / 1000));
+      throw new Error(`Лимит бесплатного тарифа: подожди ~${waitSec} сек и попробуй снова.`);
+    }
+
+    const models = readyModels.slice(0, maxModels);
     const errLog = [];
+    let saw404 = false;
 
     for (let i = 0; i < models.length; i++) {
       const model = models[i];
-      if (onProgress) onProgress(`Запрос к ${model} (${i + 1}/${models.length})…`);
+      if (onProgress) onProgress(`1 запрос → ${model}…`);
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-      const buildBody = (withSearch, withJsonMime) => ({
+      const buildBody = (withJsonMime) => ({
         contents: [{ role: 'user', parts }],
-        ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
         generationConfig: {
           temperature,
-          // Note: Google Search grounding + responseMimeType JSON can conflict on some models
-          ...(withJsonMime && !withSearch ? { responseMimeType: 'application/json' } : {})
+          maxOutputTokens,
+          ...(withJsonMime ? { responseMimeType: 'application/json' } : {})
         }
       });
 
-      const trySend = async (withSearch, withJsonMime) => {
-        const bodyStr = JSON.stringify(buildBody(withSearch, withJsonMime));
+      const trySend = async (withJsonMime) => {
+        apiUsage.calls++;
+        updateApiUsageUi();
+        const bodyStr = JSON.stringify(buildBody(withJsonMime));
         try {
           return await fetchWithTimeout(endpoint, {
             method: 'POST',
@@ -2686,14 +2768,9 @@
 
       let res = null;
       try {
-        res = await trySend(useSearch, expectJson);
-        // If search tool caused 400 on this model/key, seamlessly retry without search tool
-        if (useSearch && res.status === 400) {
-          res = await trySend(false, expectJson);
-        }
-        // If responseMimeType caused 400, retry without it
+        res = await trySend(expectJson);
         if (res.status === 400 && expectJson) {
-          res = await trySend(false, false);
+          res = await trySend(false);
         }
       } catch (err) {
         if (err.name === 'UserAbort') throw err;
@@ -2709,21 +2786,63 @@
           continue;
         }
         state.lastModelUsed = model;
+        saveRememberedModel(key, model);
         updateApiDot('ok');
         return expectJson ? parseJsonSafe(txt) : txt;
       }
 
       const rawErr = await res.text().catch(() => '');
       const niceErr = explainHttpError(res.status, rawErr);
+
       if (res.status === 401 || res.status === 403) {
         updateApiDot('err');
         throw new Error(niceErr);
       }
+      if (res.status === 429) {
+        modelCooldowns.set(model, Date.now() + 45000);
+        errLog.push(`${model}: ${niceErr}`);
+        continue;
+      }
+      if (res.status === 404) {
+        saw404 = true;
+        clearRememberedModel();
+        errLog.push(`${model}: ${niceErr}`);
+        continue;
+      }
       errLog.push(`${model}: ${niceErr}`);
     }
 
+    // Only if we hit 404 on defaults, auto-discover fresh models once
+    if (saw404) {
+      const fresh = await getCandidateModels(key, onProgress, signal, true);
+      const untried = fresh.find(m => !models.includes(m));
+      if (untried) {
+        const ep = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(untried)}:generateContent`;
+        apiUsage.calls++;
+        updateApiUsageUi();
+        const r2 = await fetchWithTimeout(ep, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            generationConfig: { temperature, maxOutputTokens, ...(expectJson ? { responseMimeType: 'application/json' } : {}) }
+          })
+        }, timeoutMs, signal);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          const t2 = d2?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          if (t2) {
+            state.lastModelUsed = untried;
+            saveRememberedModel(key, untried);
+            updateApiDot('ok');
+            return expectJson ? parseJsonSafe(t2) : t2;
+          }
+        }
+      }
+    }
+
     updateApiDot('err');
-    throw new Error(errLog.slice(0, 2).join(' | ') || 'Ошибка Gemini API');
+    throw new Error(errLog[0] || 'Ошибка Gemini API');
   }
 
   function parseJsonSafe(raw) {
@@ -2749,24 +2868,55 @@
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  /* ==================== AI OPPONENT SEARCH (INTERNET + GEMINI) ==================== */
+  /* ==================== FREE WIKIPEDIA LOOKUP (0 GEMINI QUOTA!) ==================== */
+  async function fetchWikiHints(query, signal) {
+    try {
+      const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=4&utf8=1&format=json&origin=*`;
+      const res = await fetchWithTimeout(url, { method: 'GET' }, 2600, signal);
+      if (!res.ok) return '';
+      const data = await res.json();
+      const hits = data?.query?.search;
+      if (!Array.isArray(hits) || hits.length === 0) return '';
+      return hits
+        .map(h => {
+          const cleanSnip = String(h.snippet || '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+          return `• ${h.title}: ${cleanSnip.slice(0, 110)}`;
+        })
+        .join('\n');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /* ==================== AI OPPONENT SEARCH (WIKI + 1 SINGLE GEMINI CALL + CACHE) ==================== */
   async function searchOpponentOnline() {
     const query = document.getElementById('inpBotSearch').value.trim();
     if (!query) {
       showDiag('warn', 'Впиши имя персонажа, артиста, героя игры или кого угодно.', 'botSearchDiag');
       return;
     }
+
+    // 1. Check local cache first (0 API calls!)
+    const cacheKey = query.toLowerCase();
+    const cache = loadSearchCache();
+    if (Array.isArray(cache[cacheKey]) && cache[cacheKey].length > 0) {
+      apiUsage.cacheHits++;
+      updateApiUsageUi();
+      renderBotCandidates(cache[cacheKey]);
+      showDiag('ok', `⚡ Мгновенно из кэша (0 запросов к ИИ): найдено ${cache[cacheKey].length}. Выбери нужного ниже!`, 'botSearchDiag');
+      return;
+    }
+
     if (!getApiKey()) {
-      // Offline instant custom bot creation
       const custom = {
         name: `🎤 ${query}`,
         source: 'Свой соперник (без API)',
-        desc: `Собственный соперник «${query}». Для поиска точного описания в интернете добавь ключ API.`,
+        desc: `Собственный соперник «${query}». Для автоподбора описаний добавь ключ API.`,
         style: `Стиль и повадки в образе «${query}»`,
         power: 3
       };
       selectBot(custom);
-      showDiag('warn', '🔑 API-ключ не задан — соперник создан напрямую по имени. Добавь ключ для поиска в интернете.', 'botSearchDiag');
+      showDiag('warn', '🔑 API-ключ не задан — соперник создан напрямую по имени.', 'botSearchDiag');
       return;
     }
 
@@ -2776,44 +2926,39 @@
     btn.disabled = true;
     btn.textContent = '⏳ Ищу…';
     document.getElementById('botSearchResults').innerHTML = '';
-    showDiag('warn', `🔎 Ищем «${escapeHtml(query)}» в интернете и подбираем варианты…`, 'botSearchDiag');
+    showDiag('warn', `🔎 Ищем «${escapeHtml(query)}» (Википедия + 1 запрос Gemini)…`, 'botSearchDiag');
 
     try {
-      const prompt = `Пользователь хочет устроить рэп-баттл против: "${query}".
-Найди через поиск (если нужно) 3 наиболее вероятных варианта того, кого именно может иметь в виду пользователь (реальные артисты, персонажи игр/аниме/фильмов/мемов, исторические личности и т.д.). Если запрос однозначный — всё равно дай 2-3 варианта (основной + альтернативные версии/эпохи или похожие тёзки), чтобы пользователь точно узнал нужного.
+      // Free web context from Wikipedia (0 Gemini quota)
+      const wikiHints = await fetchWikiHints(query, activeSearchAbort.signal);
+      const wikiSection = wikiHints ? `\nПодсказка из Википедии:\n${wikiHints}\n` : '';
 
-Верни СТРОГО JSON без лишнего текста:
-{
-  "candidates": [
-    {
-      "emoji": "один подходящий эмодзи",
-      "name": "Точное имя",
-      "source": "Откуда (игра / аниме / рэпер / кино / история и т.п.)",
-      "desc": "Краткое понятное описание в 1-2 предложениях, чтобы сразу понять, он ли это",
-      "style": "Как именно он бы читал рэп (характер, фишки, лексика, отсылки)",
-      "power": 4,
-      "powerReason": "Почему такая сила в рэп-баттле (от 1 до 5)"
-    }
-  ]
-}`;
+      const prompt = `Игрок ищет соперника для рэп-баттла по запросу: "${query}".${wikiSection}
+Дай 3 самых вероятных варианта (игры, аниме, мультфильмы, фильмы, музыка, мемы, история — обязательно включи самые популярные среди игроков, например для "Спайк" это Спайк из Brawl Stars, Спайк Шпигель из Cowboy Bebop, Спайк из Том и Джерри и т.д.).
+Верни СТРОГО JSON:
+{"candidates":[{"emoji":"🌵","name":"Имя","source":"Откуда","desc":"1 короткое предложение, чтобы узнать его","style":"Фишки и стиль его рэпа","power":4,"powerReason":"2-4 слова"}]}`;
 
       const res = await callGemini([{ text: prompt }], {
         expectJson: true,
-        useSearch: true,
-        timeoutMs: 18000,
+        timeoutMs: 14000,
         signal: activeSearchAbort.signal,
-        maxModels: 3,
-        temperature: 0.7
+        maxModels: 2,
+        temperature: 0.65,
+        maxOutputTokens: 650
       });
 
       const list = Array.isArray(res?.candidates) ? res.candidates : [];
       if (list.length === 0) throw new Error('Не найдено вариантов');
 
+      // Save to persistent cache
+      cache[cacheKey] = list.slice(0, 4);
+      saveSearchCache(cache);
+
       renderBotCandidates(list);
-      showDiag('ok', `✅ Найдено вариантов: ${list.length}. Нажми на нужного, чтобы выбрать его соперником!`, 'botSearchDiag');
+      showDiag('ok', `✅ Найдено за 1 запрос (${escapeHtml(state.lastModelUsed)}). Нажми на нужного ниже!`, 'botSearchDiag');
     } catch (e) {
       if (e.name !== 'UserAbort') {
-        showDiag('err', `❌ Не удалось найти (${escapeHtml(e.message)}). Но можно нажать ниже и всё равно баттлиться с «${escapeHtml(query)}».`, 'botSearchDiag');
+        showDiag('err', `❌ ${escapeHtml(e.message)} — можно нажать ниже и всё равно баттлиться с «${escapeHtml(query)}».`, 'botSearchDiag');
         renderBotCandidates([{
           emoji: '🎤',
           name: query,
@@ -2877,19 +3022,19 @@
     if (state.botDifficulty === 'easy') return { level: 1, label: 'Лёгкий (простые рифмы, расслабленный флоу)' };
     if (state.botDifficulty === 'medium') return { level: 3, label: 'Средний (уверенный ритм и хорошие панчи)' };
     if (state.botDifficulty === 'hard') return { level: 4, label: 'Жёсткий (острые панчи, отсылки, сильная рифмовка)' };
-    if (state.botDifficulty === 'legend') return { level: 5, label: 'Легенда (сложные многосложные рифмы, разгромные панчлайны и идеальный образ)' };
+    if (state.botDifficulty === 'legend') return { level: 5, label: 'Легенда (сложные многосложные рифмы, разгромные панчлайны)' };
     const p = clampInt(state.selectedBot?.power, 1, 5, 3);
     const map = {
       1: 'Новичок (наивный, забавный, простые рифмы)',
       2: 'Любитель (неплохой ритм, простые подколы)',
       3: 'Уверенный (чёткий флоу и попадание в образ)',
       4: 'Жёсткий босс (острые отсылки, дерзкие панчи)',
-      5: 'Легенда (виртуозная рифмовка, мощные двойные смыслы и полное доминирование в образе)'
+      5: 'Легенда (виртуозная рифмовка и полное доминирование в образе)'
     };
     return { level: p, label: map[p] };
   }
 
-  /* ==================== WORDS & DIVERSE AI RAP GENERATION ==================== */
+  /* ==================== WORDS & DIVERSE AI RAP GENERATION (1 SINGLE CALL PER MATCH) ==================== */
   function pickLocalWords(count) {
     let pool = [...(LOCAL_BANKS[state.wordMode] || LOCAL_BANKS.random)];
     if (state.scheme === 'AAAA') {
@@ -2949,64 +3094,44 @@
     }
 
     let sourceLabel = '📦 Слова: локально';
+    const needAi = state.gameMode === 'pve';
+    const shouldCallApi = getApiKey() && !state.skipWordGenRequested && (state.useAiWords || needAi);
 
-    if (getApiKey() && !state.skipWordGenRequested) {
+    if (shouldCallApi) {
       activeWordGenAbort = new AbortController();
       try {
-        const avoid = Array.from(state.usedWords).slice(-40).join(', ');
+        const avoid = Array.from(state.usedWords).slice(-28).join(', ');
         const seedDomains = RANDOM_SEED_POOLS[Math.floor(Math.random() * RANDOM_SEED_POOLS.length)];
         const seedFlow = AI_FLOW_SEEDS[Math.floor(Math.random() * AI_FLOW_SEEDS.length)];
         const randNonce = Math.floor(100000 + Math.random() * 900000);
 
-        let modePrompt = '';
-        if (state.wordMode === 'random') {
-          modePrompt = `РЕЖИМ "АБСОЛЮТНЫЙ РАНДОМ" (seed #${randNonce}): выбирай СОВЕРШЕННО ЛЮБЫЕ реальные слова, термины, названия, города, бренды, профессии, предметы, явления из ВСЕГО русского языка с равной вероятностью! ЗАПРЕЩЕНО специально перекашивать словарь в однотипные "мемные" клише вроде пельменей/чебуреков/шаурмы — мешай любые непредсказуемые области (например: ${seedDomains}, и любые другие случайные сферы).`;
-        } else if (state.wordMode === 'story') {
-          modePrompt = `РЕЖИМ "СЮЖЕТНЫЙ" (seed #${randNonce}): для каждого хода выбери свежую небанальную тему/ситуацию и свяжи опорные слова так, чтобы по ним можно было рассказать историю.`;
-        } else {
-          modePrompt = `РЕЖИМ "БАТТЛ-ФРИСТАЙЛ" (seed #${randNonce}): яркие, динамичные слова для острого рэп-баттла, сочные существительные и глаголы для мощных панчлайнов.`;
-        }
+        const modePrompt = state.wordMode === 'random'
+          ? `Режим АБСОЛЮТНЫЙ РАНДОМ (#${randNonce}): любые реальные слова/термины/города/предметы с равным шансом (напр. ${seedDomains} и др.), без мемных клише.`
+          : (state.wordMode === 'story'
+              ? `Режим СЮЖЕТ (#${randNonce}): свяжи слова каждого хода свежей темой для истории.`
+              : `Режим БАТТЛ-ФРИСТАЙЛ (#${randNonce}): яркие боевые слова для острых панчей.`);
 
         const schemePrompt = state.scheme === 'AAAA'
-          ? 'Схема AAAA: каждые 4 слова в ходе должны звучно рифмоваться друг с другом.'
-          : (state.scheme === 'ABAB'
-              ? 'Схема ABAB: 1-е рифмуется с 3-м, 2-е с 4-м (и так каждые 4 слова).'
-              : 'Схема AABB: 1-е рифмуется со 2-м, 3-е с 4-м (и так каждые 4 слова).');
+          ? 'Схема AAAA (каждые 4 слова рифмуются между собой).'
+          : (state.scheme === 'ABAB' ? 'Схема ABAB (1-3, 2-4).' : 'Схема AABB (1-2, 3-4).');
 
-        const needAi = state.gameMode === 'pve';
-        const aiTurnIndices = plan.map((t, idx) => t.isAi ? idx : -1).filter(x => x >= 0).join(', ');
-        const aiPrompt = needAi ? `
-ДЛЯ ХОДОВ БОТА (индексы turns: [${aiTurnIndices}]):
-Соперник: ${bot.name} (${bot.source}). Описание: ${bot.desc}. Стиль речи: ${bot.style}.
-Уровень мастерства бота: ${effDiff.label}.
-Творческая установка на этот матч (чтобы рэп НИКОГДА не был однообразным): ${seedFlow}.
-Требования к строкам aiLines:
-- Ровно ${bars} строк, по 6–10 слов в каждой (чтобы чётко уложиться в 1 такт при ${state.bpm} BPM).
-- Каждая строка ОБЯЗАТЕЛЬНО заканчивается соответствующим опорным словом из words (можно менять падеж/окончание).
-- НЕ начинай строки одинаково и НЕ используй шаблонные заезженные фразы ("Эй, ты...", "На экране холод..."). Вплетай реальные факты, мемы и фишки из лора персонажа "${bot.name}" и подкалывай оппонента "${state.p1Name}"!
-- Каждый раунд бота должен звучать уникально и свежо.` : '';
+        const aiTurnIndices = plan.map((t, idx) => t.isAi ? idx : -1).filter(x => x >= 0).join(',');
+        const aiPrompt = needAi
+          ? `\nДля ходов бота (индексы [${aiTurnIndices}]): образ ${bot.name} (${bot.source}; ${bot.desc}; стиль: ${bot.style}), сила ${effDiff.label}, подача: ${seedFlow}. Напиши ${bars} уникальных строк (6-9 слов под ${state.bpm} BPM), каждая заканчивается опорным словом (падеж можно менять), с отсылками к лору персонажа и подколами "${state.p1Name}", без шаблонных начал.`
+          : '';
 
-        const prompt = `Ты движок русскоязычного рэп-баттла COLD RHYME ARENA.
-Сгенерируй ровно ${totalTurns} ходов по ${bars} опорных слов.
-${modePrompt}
-${schemePrompt}
-Избегай повторов и этих уже использованных слов: [${avoid}].
-${aiPrompt}
-Верни СТРОГО JSON:
-{
-  "turns": [
-    { "words": ["слово1", "слово2"], "aiLines": [] }
-  ]
-}
-Длина массива turns = ${totalTurns}. В каждом ходе ровно ${bars} слов. Для ходов человека aiLines = [].`;
+        const prompt = `Рэп-баттл COLD RHYME ARENA. Создай ${totalTurns} ходов по ${bars} слов.
+${modePrompt} ${schemePrompt} Избегай: [${avoid}].${aiPrompt}
+Строго JSON: {"turns":[{"words":["..."],"aiLines":[]}]} (длина turns=${totalTurns}, в каждом ${bars} слов, у человека aiLines=[]).`;
 
         const res = await callGemini([{ text: prompt }], {
           expectJson: true,
           timeoutMs: 14000,
           onProgress: onStatus,
           signal: activeWordGenAbort.signal,
-          maxModels: 3,
-          temperature: 1.05
+          maxModels: 2,
+          temperature: 1.0,
+          maxOutputTokens: needAi ? 1100 : 550
         });
 
         if (res && Array.isArray(res.turns) && res.turns.length >= totalTurns) {
@@ -3029,7 +3154,7 @@ ${aiPrompt}
         }
       } catch (e) {
         if (e.name !== 'UserAbort') {
-          showToast(`ИИ не ответил (${String(e.message).slice(0, 55)}) — локальный словарь`, 3200);
+          showToast(`ИИ (${String(e.message).slice(0, 58)}) — взяты локальные слова`, 3400);
         }
         sourceLabel = '📦 Слова: локально';
       } finally {
@@ -3115,8 +3240,9 @@ ${aiPrompt}
         timeoutMs: 28000,
         onProgress: onStatus,
         signal: activeJudgeAbort.signal,
-        maxModels: 3,
-        temperature: 0.85
+        maxModels: 2,
+        temperature: 0.85,
+        maxOutputTokens: 700
       });
 
       const norm = (obj, name, silent, isAi, words) => {
@@ -3977,6 +4103,7 @@ ${aiPrompt}
     state.p1Name = document.getElementById('inpP1').value.trim() || 'MC ЛЁД';
     state.p2Name = document.getElementById('inpP2').value.trim() || 'MC МОРОЗ';
     state.aiVoice = document.getElementById('chkAiVoice').checked;
+    state.useAiWords = document.getElementById('chkAiWords').checked;
     state.useJudge = document.getElementById('chkJudge').checked;
     state.voiceBoost = document.getElementById('chkVoiceBoost').checked;
     state.tvAudioMode = document.getElementById('chkTvAudio').checked;
@@ -4031,6 +4158,7 @@ ${aiPrompt}
     document.getElementById('inpP1').value = state.p1Name;
     document.getElementById('inpP2').value = state.p2Name;
     document.getElementById('chkAiVoice').checked = !!state.aiVoice;
+    document.getElementById('chkAiWords').checked = state.useAiWords !== false;
     document.getElementById('chkJudge').checked = !!state.useJudge;
     document.getElementById('chkVoiceBoost').checked = state.voiceBoost !== false;
     document.getElementById('chkTvAudio').checked = !!state.tvAudioMode;
@@ -4184,7 +4312,7 @@ ${aiPrompt}
   ['inpP1', 'inpP2'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => { syncInputsToState(); savePrefs(); });
   });
-  ['chkAiVoice', 'chkJudge', 'chkVoiceBoost', 'chkTvAudio', 'chkRawAudio'].forEach(id => {
+  ['chkAiVoice', 'chkAiWords', 'chkJudge', 'chkVoiceBoost', 'chkTvAudio', 'chkRawAudio'].forEach(id => {
     document.getElementById(id).addEventListener('change', () => { syncInputsToState(); savePrefs(); });
   });
 
@@ -4282,6 +4410,7 @@ ${aiPrompt}
     updateKeyFormatHint(k);
     document.getElementById('apiDiagBox').className = 'diag-box';
     document.getElementById('btnCancelApiTest').style.display = 'none';
+    updateApiUsageUi();
     document.getElementById('modalApi').classList.add('open');
   });
   document.getElementById('inpApiKey').addEventListener('input', (e) => updateKeyFormatHint(e.target.value));
@@ -4307,7 +4436,7 @@ ${aiPrompt}
     document.getElementById('inpApiKey').value = clean;
     if (clean) localStorage.setItem(API_KEY_STORAGE, clean);
     else localStorage.removeItem(API_KEY_STORAGE);
-    cachedModels = null; cachedForKey = '';
+    cachedModels = null; cachedForKey = ''; clearRememberedModel(); modelCooldowns.clear();
     savePrefs();
     updateApiDot();
     updateScoreAndSummary();
@@ -4319,7 +4448,7 @@ ${aiPrompt}
     document.getElementById('inpApiKey').value = clean;
     if (!clean) { showDiag('err', '❌ Вставь ключ AQ. в поле выше.', 'apiDiagBox'); return; }
     localStorage.setItem(API_KEY_STORAGE, clean);
-    cachedModels = null; cachedForKey = '';
+    cachedModels = null; cachedForKey = ''; clearRememberedModel(); modelCooldowns.clear();
     updateKeyFormatHint(clean);
 
     const btnTest = document.getElementById('btnTestApi');
@@ -4335,7 +4464,8 @@ ${aiPrompt}
         timeoutMs: 12000,
         onProgress: (m) => showDiag('warn', `⏳ ${escapeHtml(m)}`, 'apiDiagBox'),
         signal: activeApiAbort.signal,
-        maxModels: 4
+        maxModels: 2,
+        maxOutputTokens: 32
       });
       showDiag('ok', `✅ Работает! Модель: <strong>${escapeHtml(state.lastModelUsed)}</strong> (${escapeHtml(String(reply).trim().slice(0, 24))})`, 'apiDiagBox');
       updateScoreAndSummary();
@@ -4351,7 +4481,7 @@ ${aiPrompt}
   document.getElementById('btnCancelApiTest').addEventListener('click', () => { if (activeApiAbort) activeApiAbort.abort(); });
   document.getElementById('btnClearApi').addEventListener('click', () => {
     localStorage.removeItem(API_KEY_STORAGE);
-    cachedModels = null; cachedForKey = ''; state.lastModelUsed = '';
+    cachedModels = null; cachedForKey = ''; clearRememberedModel(); modelCooldowns.clear(); state.lastModelUsed = '';
     document.getElementById('inpApiKey').value = '';
     updateKeyFormatHint('');
     updateApiDot();
